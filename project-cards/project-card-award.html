@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Card 03 · 元气森林第五届高校创新挑战赛 调弦茶 Tune·Tea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Projects 卡片组件 · 03 元气森林高校创新挑战赛（调弦茶 Tune·Tea）
+   ------------------------------------------------------------
+   与卡片 01 / 02 共用同一套字体、字号、颜色体系与版式比例，
+   只把「卡面材质」换成：黑白稚拙涂鸦纸板（生图 → 抠透明）
+        · 底板 card-board-doodle —— 米白手撕边纸 + 黑色简笔涂鸦
+          （音符 / 茶杯 / 吉他 / 星星）+ 内圈一道手绘双线框
+
+   ★ 版式核心：卡内一切几何都以卡片自身宽度为基准换算（cqw），
+     窗口缩放时是同一张卡的连续等比缩放。
+
+   ★ 留白：同 01 / 02 —— padding 按底板手绘框线的「内侧那条线」
+     实测位置 + 28px 气口（1200 基准：左 95 / 右 96 / 上 89 / 下 97），
+     内容到框线四边恒为 28px，长段落永不压线出框。
+
+   ★ 卡面 = 底板切成「上带 / 中段 / 下带」三片拼接（见 .card::before）：
+     本卡内容最多、高度最高，整张 fill 拉伸会让圆角与框线走形；
+     拼接后上下带按宽度等比、中段「无缝纵向平铺」撑满剩余高度 ——
+     任意卡片高度都是同一张纸，圆角 / 墨线 / 毛边永不变形，
+     桌面端与窄屏共用这一套，不存在两套边框。
+
+   交互点：
+   1. Materials 里的缩略图 / PPT 首页 → 打开浮窗逐张查看
+      （只提供查看，不提供下载）
+   2. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，可拖拽弹射
+   ============================================================ */
+
+:root {
+  --paper: transparent;   /* 页面底色：白底，卡片浮在白纸上；
+                                   移植到其它设计软件后改这一行即可换页面色 */
+  --panel:      #F7F2E6;   /* 浮窗背景 */
+  --board:      #F4F1E9;   /* 纸板兜底色（底板未到位时也不露底） */
+  --ink:        #23201A;
+  --ink-soft:   #3A342A;
+  --ink-mid:    #45403A;
+  --ink-faint:  #5E5748;
+  --ink-ghost:  #6B6353;
+  --water:      #5C6B76;   /* 石墨蓝：黑白涂鸦卡上的中性强调色 */
+  --water-deep: #414F59;
+  --rule:       #CFC4AB;
+  --rule-soft:  #DCD3BE;
+  --hover:      #EDE5D2;
+  --block:      rgba(255, 253, 246, .58);
+
+  --serif-en:   "Cormorant Garamond", Georgia, serif;
+  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
+  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
+  --label:      "Inter", "Helvetica Neue", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--paper);
+  font-family: var(--sans);
+  color: var(--ink);
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* ============ 卡片外壳：容器查询容器 ============ */
+.card-shell {
+  width: 100%;
+  max-width: 1200px;
+  container-type: inline-size;
+}
+
+/* ============ 卡片 ============ */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 322px minmax(0, 1fr);
+  grid-template-columns: 26.83cqw minmax(0, 1fr);
+  column-gap: 40px;
+  column-gap: 3.33cqw;
+  row-gap: 23px;
+  row-gap: 1.9cqw;
+  align-content: start;
+  align-items: start;
+  /* 留白 = 内侧框线位置 + 28px 气口（1200 基准：上 89 / 右 96 / 下 97 / 左 95） */
+  padding: 117px 124px 125px 123px;
+  padding: 9.75cqw 10.33cqw 10.42cqw 10.25cqw;
+  /* 纸板原生比例 1200 : 879 —— 锁住最小高度；内容更多时卡片自然长高，
+     由三片拼接的中段承担（上下带不变形，所以绝不走形、也绝不裁字） */
+  min-height: 879px;
+  min-height: 73.24cqw;
+  /* 手绘框线内缘距卡片外缘（实测 左95 / 右96 / 上89 / 下97，取最大值 97）——
+     告诉墨珠「框线在这里」：静止位算到框线而非 padding 边，
+     拖拽弹射时也不会越过框线飞到纸外边带里。 */
+  --frame-r: 8.09cqw;
+  isolation: isolate;
+  border-radius: 4.9cqw;     /* ≈ 纸板外圆角，仅兜底用 */
+  background: transparent;
+}
+
+/* 版面分区：
+   第 1 行 = [置顶图] [正文 + Role + Award]，第 2 行 = Materials 横跨整宽。
+   ★ 为什么 Materials 单独占一整行：它本身是「3 张竖版产品照 + 1 张 16:9
+     方案页」的图墙，塞进半栏会把卡片拉得又窄又长、左右高度严重失衡；
+     横跨整宽后两栏高度立刻齐平，缩略图也能给到足够尺寸。 */
+.card-left  { grid-column: 1; grid-row: 1; }
+.card-right { grid-column: 2; grid-row: 1; }
+.materials  { grid-column: 1 / -1; grid-row: 2; }
+
+/* 卡面 = 同一张纸板的三片拼接：上带 / 下带按宽度等比，
+   中段按宽度等比后「无缝纵向平铺」撑满剩余高度。
+   ★ 中段为什么平铺而不是拉伸：窄屏单栏时卡片会高到 1200px+，
+     中段要撑 3 倍以上高度，直接拉伸会把纸纤维拉成纵向丝（一眼假）；
+     中段已做「首尾无缝」处理（末 48 行渐变为首 48 行再裁掉首 48 行），
+     平铺接缝不可见，纹理比例也永远是原样。
+   三片都由「卡片宽度」驱动缩放，所以圆角 / 墨线 / 毛边在任何
+   卡片高度、任何窗口宽度下都保持同源同比例。 */
+.card::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    url("card-board-doodle-top.webp"),
+    url("card-board-doodle-bottom.webp"),
+    url("card-board-doodle-mid.webp");
+  background-position: top center, bottom center, center center;
+  background-size: 100% auto, 100% auto, 100% auto;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  filter:
+    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
+       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
+    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
+    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* —— 右上角回形针 —— */
+.paper-clip {
+  position: absolute;
+  top: -2.2cqw;
+  right: 3.4cqw;
+  width: clamp(46px, 6.3cqw, 76px);
+  height: auto;
+  transform: rotate(-13deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 7px 9px rgba(30, 26, 20, .22));
+  pointer-events: none;
+  z-index: 6;
+  user-select: none;
+}
+
+/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.ink-grab {
+  position: absolute;
+  left: 0; top: 0;
+  width: 4.5cqw; height: 4.5cqw;
+  margin: -2.25cqw 0 0 -2.25cqw;
+  border-radius: 50%;
+  z-index: 7;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-grab.grabbing { cursor: grabbing; }
+.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
+.ink-anchor[data-place="edge"], .ink-anchor[data-place="frame"] {
+  position: absolute; top: 50%; left: 0;
+  width: 1px; height: 1em; margin-top: -.5em;
+  pointer-events: none;
+}
+
+/* ============ 左栏：置顶图（产品海报） ============ */
+.card-left {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 1.7cqw;
+  min-width: 0;
+}
+.photo-wrap { position: relative; margin: 0; }
+/* 海报是竖版（700 × 1037）：按原始比例整幅展示，不裁切、不变形 */
+.top-photo {
+  width: 100%;
+  aspect-ratio: 700 / 1037;
+  object-fit: cover;
+  display: block;
+  border-radius: 1.2cqw;
+  padding: .6cqw;
+  background: #FCFAF4;
+  box-shadow:
+    0 3px 10px rgba(74, 58, 36, .16),
+    inset 0 0 0 1px rgba(150, 132, 104, .22);
+  transform: rotate(-.6deg);
+}
+/* 和纸胶带 */
+.tape {
+  position: absolute;
+  left: -1.1cqw; top: -.9cqw;
+  width: 5.8cqw; height: 1.6cqw;
+  border-radius: 2px;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,.34), rgba(255,255,255,0) 44%),
+    rgba(206, 192, 160, .52);
+  box-shadow: 0 1px 2px rgba(74,58,36,.14), inset 0 0 6px rgba(255,255,255,.34);
+  transform: rotate(-38deg);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ============ 右栏 ============ */
+.card-right {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  gap: 10px;
+  gap: .83cqw;
+  /* ★ 两栏齐平：左栏是竖版海报（高度由宽度定），右栏文字通常更矮。
+     align-self:stretch 让右栏撑到行高（= 两栏较高者），
+     space-between 再把富余量均摊到各段间隙 —— 两栏自然同底，
+     不必逐项微调 margin，任何卡片宽度下都成立。 */
+  align-self: stretch;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.head-row { display: flex; align-items: center; gap: 1.2cqw; flex-wrap: wrap; }
+.chip-no {
+  font-family: var(--label);
+  font-size: clamp(10px, .96cqw, 11.5px);
+  font-weight: 500;
+  background: #2C3A42; color: #F7F2E6;
+  padding: .42cqw 1.15cqw; border-radius: .5cqw;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(30,44,52,.24);
+}
+.kicker {
+  font-family: var(--serif-en); font-style: italic;
+  font-size: clamp(13px, 1.33cqw, 16px); color: var(--water-deep);
+}
+.title {
+  position: relative;
+  font-family: var(--serif-cn); font-weight: 600;
+  font-size: clamp(21px, 2.35cqw, 28px); color: var(--ink);
+  margin-top: 1.1cqw; letter-spacing: .01em;
+  line-height: 1.32;
+}
+.subtitle {
+  font-size: clamp(11px, 1.04cqw, 12.5px); color: var(--ink-faint);
+  margin-top: .5cqw; letter-spacing: .05em;
+}
+
+/* —— meta —— */
+.meta { margin-top: 1.5cqw; border-top: 1px solid var(--rule); }
+.meta-row { display: flex; padding: .58cqw 0; }
+.meta-row + .meta-row { border-top: 1px solid var(--rule-soft); }
+.meta-row .k {
+  width: 7.3cqw; flex: none;
+  font-family: var(--label);
+  font-size: clamp(9.5px, .875cqw, 10.5px); color: var(--ink-ghost);
+  letter-spacing: .1em; text-transform: uppercase;
+  padding-top: .25cqw;
+}
+.meta-row .v {
+  font-size: clamp(12px, 1.125cqw, 13.5px);
+  color: var(--ink-mid); line-height: 1.5;
+  min-width: 0;
+}
+
+/* —— 正文 —— */
+.body-text {
+  margin-top: 1.33cqw;
+  font-size: clamp(12.5px, 1.167cqw, 14px);
+  line-height: 1.68; color: var(--ink-mid);
+  text-align: justify;
+}
+.body-text + .body-text { margin-top: .7cqw; }
+
+/* —— 小节标签 —— */
+.sec-label {
+  font-family: var(--label); font-weight: 500;
+  font-size: clamp(9.5px, .875cqw, 10.5px);
+  letter-spacing: .16em; color: var(--ink-ghost);
+  text-transform: uppercase;
+  margin-top: 1.5cqw;
+}
+
+/* —— Role / Award：同一种胶囊标签（内容自适应宽度，可换行） —— */
+.tag-row {
+  margin-top: .68cqw;
+  display: flex; flex-wrap: wrap; gap: .55cqw;
+}
+.tag {
+  font-family: var(--label);
+  font-size: clamp(10px, .917cqw, 11px); color: var(--ink-ghost);
+  border: 1px solid rgba(110, 138, 156, .5); border-radius: 999px;
+  background: rgba(255, 253, 246, .42);
+  padding: .4cqw .95cqw; letter-spacing: .02em;
+  white-space: nowrap;
+}
+/* 获奖标签：同一形状，用实心墨色点出分量（仍是 Role 的排版语言） */
+.tag-award {
+  color: #F7F2E6;
+  background: var(--water-deep);
+  border-color: var(--water-deep);
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+.tag-award.ghost {
+  color: var(--water-deep);
+  background: rgba(92, 107, 118, .1);
+  border-color: rgba(92, 107, 118, .5);
+  font-weight: 500;
+}
+
+/* —— Materials：整行横向条带（01 产品设计 3 张 + 02 项目方案 1 张） —— */
+.materials .sec-label { margin-top: 0; }
+.mat-strip {
+  margin-top: .8cqw;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;   /* ≈ 534 : 405，两组图的高度自动对齐 */
+  column-gap: 1.5cqw;                  /* 18px：让两组的标题行之间有明确分组感 */
+  align-items: start;
+}
+.mat-group { display: flex; flex-direction: column; min-width: 0; }
+.mat-head {
+  display: flex; align-items: baseline; gap: .6cqw;
+  font-family: var(--label);
+  font-size: clamp(9.5px, .875cqw, 10.5px);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-ghost);
+}
+.mat-head .mat-no { font-weight: 600; color: var(--water-deep); letter-spacing: .06em; }
+.mat-head .mat-cnt {
+  margin-left: auto; letter-spacing: .04em;
+  color: var(--ink-ghost); opacity: .78;
+}
+
+.mat-row { margin-top: .62cqw; display: grid; gap: .74cqw; }
+.mat-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mat-row.one   { grid-template-columns: minmax(0, 1fr); }
+
+.mat-tile, .mat-wide {
+  position: relative;
+  display: block; width: 100%;
+  padding: 0; overflow: hidden;
+  border: 1px solid rgba(150, 132, 104, .42);
+  border-radius: .8cqw;
+  background: #FCFAF4;
+  cursor: zoom-in;
+  box-shadow: 0 2px 7px rgba(74, 58, 36, .14);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.mat-tile { aspect-ratio: 3 / 4; }
+.mat-wide { aspect-ratio: 16 / 9; border-radius: .9cqw; }
+.mat-tile:hover, .mat-wide:hover {
+  transform: translateY(-2px);
+  border-color: var(--water);
+  box-shadow: 0 7px 16px rgba(74, 58, 36, .2);
+}
+.mat-tile img, .mat-wide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mat-badge {
+  position: absolute; right: .7cqw; bottom: .7cqw;
+  font-family: var(--label);
+  font-size: clamp(9px, .78cqw, 10px); letter-spacing: .06em;
+  color: #F7F2E6; background: rgba(45, 62, 72, .74);
+  padding: .28cqw .62cqw; border-radius: .4cqw;
+  pointer-events: none;
+}
+
+/* ============ 浮窗：逐张查看（只查看，不提供下载） ============ */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(38, 44, 46, 0.42);
+  backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s ease;
+}
+.modal-mask.open { opacity: 1; pointer-events: auto; }
+.viewer {
+  width: min(880px, calc(100vw - 40px));
+  max-height: min(88vh, 960px);
+  background: var(--panel);
+  border: 1px solid rgba(150, 132, 104, .45);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -12px rgba(30, 36, 38, 0.4);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(10px) scale(.985);
+  transition: transform .28s cubic-bezier(.22,.6,.3,1);
+}
+.modal-mask.open .viewer { transform: none; }
+.viewer-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.viewer-head .fname { font-size: 14px; font-weight: 500; color: var(--ink); flex: 1; min-width: 0; }
+.viewer-head .fmeta { font-family: var(--label); font-size: 11.5px; color: var(--ink-ghost); white-space: nowrap; }
+.viewer-close {
+  width: 26px; height: 26px; border: none; border-radius: 8px;
+  background: transparent; color: var(--ink-faint);
+  font-size: 15px; cursor: pointer; line-height: 1; flex: none;
+  transition: background .2s ease, color .2s ease;
+}
+.viewer-close:hover { background: var(--hover); color: var(--ink); }
+.viewer-body {
+  position: relative;
+  padding: 18px;
+  overflow-y: auto;
+  background: #EFEBE0;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.viewer-body img {
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(40, 44, 46, .22);
+  background: #fff;
+}
+/* 翻页箭头（仅多张时出现） */
+.vw-nav {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+}
+.vw-nav[hidden] { display: none; }
+.vw-nav button {
+  pointer-events: auto;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(150, 132, 104, .45);
+  background: rgba(255, 253, 246, .9);
+  color: var(--ink); font-size: 17px; line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(40, 44, 46, .18);
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.vw-nav button:hover { background: #fff; color: var(--water-deep); transform: scale(1.06); }
+
+/* ============================================================
+   窄屏（视口 ≤ 880px）：双栏挤不下 —— 切成单栏。
+   卡面仍是同一套三片拼接，所以边框 / 圆角 / 毛边与桌面端完全一致；
+   留白继续沿用桌面那套 cqw 公式（= 同款纸板等比缩小，气口比例恒定）。
+   结构性尺寸（栏宽 / 字号）用固定 px 下限：手机宽度下 cqw 会缩到
+   比文字内容还小，把栅格列压塌。
+   ============================================================ */
+@media (max-width: 880px) {
+  .card-shell { max-width: 640px; }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    /* ★ 窄屏把气口放宽一档（≈14px，等比到桌面相当于 46px）：
+       窄屏字号被钉成固定 px，文字密度天然比桌面高，
+       沿用桌面的等比气口（≈8px）会显得内容贴着框线。 */
+    padding: 11.5cqw 12cqw 12cqw 12cqw;
+  }
+
+  /* 单栏：置顶图 → 正文 → Materials 依次纵向排列 */
+  .card-left  { grid-column: 1; grid-row: 1; max-width: 100%; gap: 14px; }
+  /* 单栏时右栏独占一行，高度 = 内容高度，space-between 无富余量可摊 —— 等于不生效 */
+  .card-right { grid-column: 1; grid-row: 2; gap: 12px; }
+  .materials  { grid-column: 1; grid-row: 3; }
+  .paper-clip { width: clamp(44px, 12cqw, 60px); top: -16px; right: 18px; }
+
+  /* —— 左栏 —— */
+  .top-photo { border-radius: 10px; padding: 4px; }
+  .tape { width: 52px; height: 15px; left: -8px; top: -7px; }
+
+  /* —— 右栏 —— */
+  .head-row { gap: 10px; }
+  .chip-no { font-size: 10.5px; padding: 4px 10px; border-radius: 6px; }
+  .kicker { font-size: 13.5px; }
+  .title { font-size: 20px; line-height: 1.42; margin-top: 8px; }
+  .subtitle { font-size: 11.5px; margin-top: 4px; }
+
+  .meta { margin-top: 12px; }
+  .meta-row { padding: 8px 0; }
+  .meta-row .k { width: 72px; font-size: 10px; padding-top: 2px; }
+  .meta-row .v { font-size: 13px; }
+
+  .body-text { margin-top: 12px; font-size: 14px; line-height: 1.78; text-align: left; }
+  .body-text + .body-text { margin-top: 8px; }
+
+  .sec-label { font-size: 10px; margin-top: 16px; }
+
+  .tag-row { margin-top: 8px; gap: 7px; }
+  .tag { font-size: 11px; padding: 5px 12px; }
+
+  .mat-strip { grid-template-columns: minmax(0, 1fr); row-gap: 14px; margin-top: 12px; }
+  .mat-head { font-size: 10px; gap: 6px; }
+  .mat-row { margin-top: 7px; gap: 7px; }
+  .mat-tile { border-radius: 8px; }
+  .mat-wide { border-radius: 10px; }
+  .mat-badge { right: 7px; bottom: 7px; font-size: 9.5px; padding: 3px 7px; border-radius: 5px; }
+
+  /* —— 墨珠：手指热区放大到 44px —— */
+  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+
+  /* —— 浮窗 —— */
+  .viewer { width: calc(100vw - 28px); max-height: 90vh; }
+  .viewer-body { padding: 12px; }
+  .viewer-body img { max-height: 58vh; }
+  .viewer-head .fmeta { display: none; }
+  .vw-nav { padding: 0 4px; }
+  .vw-nav button { width: 34px; height: 34px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="card-shell">
+<article class="card" id="card03">
+  <!-- 右上角回形针 -->
+  <img class="paper-clip" src="paper-clip.png" alt="">
+  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
+  <canvas class="fx-layer"></canvas>
+  <div class="ink-grab" aria-hidden="true"></div>
+
+  <!-- ===== 左栏：置顶图（调弦茶产品海报） ===== -->
+  <div class="card-left">
+    <figure class="photo-wrap">
+      <img class="top-photo" src="card-award-assets/tune-tea-poster.webp"
+           alt="调弦茶 Tune·Tea 产品海报">
+      <span class="tape"></span>
+    </figure>
+  </div>
+
+  <!-- ===== 右栏 ===== -->
+  <div class="card-right">
+    <div class="head-row">
+      <span class="chip-no">03</span>
+      <span class="kicker">Competition · 商赛方案</span>
+    </div>
+    <h2 class="title"><span class="ttl">调弦茶 Tune·Tea</span><span class="ink-anchor" data-place="frame" aria-hidden="true"></span></h2>
+    <div class="subtitle">元气森林第五届高校创新挑战赛 · 团队队长</div>
+
+    <div class="meta">
+      <div class="meta-row">
+        <span class="k">Time</span>
+        <span class="v">2025.12</span>
+      </div>
+    </div>
+
+    <p class="body-text">以年轻消费者的饮品偏好为切入点，将音乐与茶饮风味结合，设计「调弦茶 Tune·Tea」产品概念。通过不同茶饮风味与音乐元素的对应，让饮用体验从味觉延伸到感官与情绪。</p>
+    <p class="body-text">从市场调研与竞品分析出发，完成产品定位、风味组合与核心卖点设计；主导产品包装与赛事海报视觉设计，并与团队共同完成完整项目方案。</p>
+
+    <div class="sec-label">/ Role</div>
+    <div class="tag-row">
+      <span class="tag">Team Lead</span>
+      <span class="tag">Market Research</span>
+      <span class="tag">Product Design</span>
+      <span class="tag">Visual Design</span>
+    </div>
+
+    <div class="sec-label">/ Award</div>
+    <div class="tag-row">
+      <span class="tag tag-award">创意先锋奖</span>
+      <span class="tag tag-award ghost">BEST 150</span>
+    </div>
+  </div>
+
+  <!-- ===== Materials：整行横向条带（01 产品设计 / 02 项目方案） ===== -->
+  <div class="materials">
+    <div class="sec-label">/ Materials</div>
+    <div class="mat-strip">
+      <div class="mat-group">
+        <div class="mat-head">
+          <span class="mat-no">01</span>
+          <span class="mat-name">Product Design</span>
+          <span class="mat-cnt">3 张</span>
+        </div>
+        <div class="mat-row three">
+          <button class="mat-tile" type="button" data-gallery="product" data-index="0"
+                  aria-label="查看 桂香民谣 产品设计">
+            <img src="card-award-assets/product-01-guihua.webp" alt="桂香民谣 · 桂花绿茶">
+          </button>
+          <button class="mat-tile" type="button" data-gallery="product" data-index="1"
+                  aria-label="查看 醇厚古典 产品设计">
+            <img src="card-award-assets/product-02-chunhou.webp" alt="醇厚古典 · 牛奶红茶">
+          </button>
+          <button class="mat-tile" type="button" data-gallery="product" data-index="2"
+                  aria-label="查看 柠动摇滚 产品设计">
+            <img src="card-award-assets/product-03-ningdong.webp" alt="柠动摇滚 · 柠檬乌龙">
+          </button>
+        </div>
+      </div>
+
+      <div class="mat-group">
+        <div class="mat-head">
+          <span class="mat-no">02</span>
+          <span class="mat-name">Project Presentation</span>
+          <span class="mat-cnt">6 页</span>
+        </div>
+        <div class="mat-row one">
+          <button class="mat-wide" type="button" data-gallery="deck" data-index="0"
+                  aria-label="查看 项目方案 PPT">
+            <img src="card-award-assets/deck-p1.webp" alt="项目方案 PPT 首页">
+            <span class="mat-badge">PDF · 6 页</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+</div>
+
+<!-- ===== 浮窗：逐张查看素材（只查看，不提供下载） ===== -->
+<div class="modal-mask" id="modalMask">
+  <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="vwName">
+    <div class="viewer-head">
+      <span class="fname" id="vwName"></span>
+      <span class="fmeta" id="vwMeta"></span>
+      <button class="viewer-close" id="vwClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="viewer-body">
+      <img id="vwImg" src="" alt="">
+      <div class="vw-nav" id="vwNav" hidden>
+        <button id="vwPrev" type="button" aria-label="上一张">‹</button>
+        <button id="vwNext" type="button" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 素材图库：缩略图与浮窗共用同一份数据；只查看、不提供下载 */
+const GALLERIES = {
+  product: {
+    items: [
+      { src: "card-award-assets/product-01-guihua.webp",   name: "桂香民谣 · 桂花绿茶",   meta: "产品设计 1 / 3" },
+      { src: "card-award-assets/product-02-chunhou.webp",  name: "醇厚古典 · 牛奶红茶",   meta: "产品设计 2 / 3" },
+      { src: "card-award-assets/product-03-ningdong.webp", name: "柠动摇滚 · 柠檬乌龙",   meta: "产品设计 3 / 3" },
+    ],
+  },
+  deck: {
+    items: [
+      { src: "card-award-assets/deck-p1.webp", name: "P1 · 小队介绍",       meta: "项目方案 1 / 6" },
+      { src: "card-award-assets/deck-p2.webp", name: "P2 · 概念卡",         meta: "项目方案 2 / 6" },
+      { src: "card-award-assets/deck-p3.webp", name: "P3 · 用户洞察",       meta: "项目方案 3 / 6" },
+      { src: "card-award-assets/deck-p4.webp", name: "P4 · 品牌故事",       meta: "项目方案 4 / 6" },
+      { src: "card-award-assets/deck-p5.webp", name: "P5 · 口味 & 包装",    meta: "项目方案 5 / 6" },
+      { src: "card-award-assets/deck-p6.webp", name: "P6 · 其他小巧妙思",   meta: "项目方案 6 / 6" },
+    ],
+  },
+};
+
+const mask    = document.getElementById("modalMask");
+const vwClose = document.getElementById("vwClose");
+const vwName  = document.getElementById("vwName");
+const vwMeta  = document.getElementById("vwMeta");
+const vwImg   = document.getElementById("vwImg");
+const vwNav   = document.getElementById("vwNav");
+const vwPrev  = document.getElementById("vwPrev");
+const vwNext  = document.getElementById("vwNext");
+
+let curKey = "product", curIdx = 0;
+
+function render() {
+  const items = GALLERIES[curKey].items;
+  const it = items[curIdx];
+  vwImg.src = it.src;
+  vwImg.alt = it.name;
+  vwName.textContent = it.name;
+  vwMeta.textContent = it.meta || "";
+  vwNav.hidden = items.length < 2;
+}
+function open(gallery, i) {
+  curKey = gallery;
+  curIdx = i || 0;
+  render();
+  mask.classList.add("open");
+}
+function close() { mask.classList.remove("open"); }
+function step(d) {
+  const n = GALLERIES[curKey].items.length;
+  if (n < 2) return;
+  curIdx = (curIdx + d + n) % n;
+  render();
+}
+
+document.querySelectorAll("[data-gallery]").forEach(el =>
+  el.addEventListener("click", () =>
+    open(el.dataset.gallery, parseInt(el.dataset.index, 10) || 0)));
+
+vwClose.addEventListener("click", close);
+vwPrev.addEventListener("click", e => { e.stopPropagation(); step(-1); });
+vwNext.addEventListener("click", e => { e.stopPropagation(); step(1); });
+mask.addEventListener("click", e => { if (e.target === mask) close(); });
+document.addEventListener("keydown", e => {
+  if (!mask.classList.contains("open")) return;
+  if (e.key === "Escape") close();
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight") step(1);
+});
+</script>
+
+<script src="ink-drop.js"></script>
+
+</body></html>

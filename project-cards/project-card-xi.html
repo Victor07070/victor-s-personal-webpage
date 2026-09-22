@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="x8EcL5hAwoATWXWxkxPJDY" data-dm-ref="1"><head data-page-node-id="JB26W6yl3yEV3Wvq8icgB2">
+<meta charset="UTF-8" data-page-node-id="sxpdx7yqlS7nUcrZSmVuFY">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="z0SVs0bgAxKQwfgLvvABeM">
+<title>Project Card 01 ·「晞」主题公益艺术展</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-page-node-id="aovlfg6mVAl3mIZ7SvTpvK">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Noto+Serif+SC:wght@500;600&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet" data-page-node-id="ZT24YtWSrWaFO03FTYGCov">
+<style>
+/* ============================================================
+   Projects 卡片组件 · 01「晞」主题公益艺术展
+   ------------------------------------------------------------
+   视觉：硬纸板 + 稚拙简笔画（喜茶风）
+        · 底板 card-board-v5.png —— 浅奶咖硬纸板，圆角 + 圆润粗糙
+          的手裁边，内圈一道四边等距的手绘摇晃细墨线框（生图 + 抠透明）
+        · 左下角 card-xi-scene.png —— 浅色手绘补丁当“地”，
+          上面坐着稚拙的简笔草水、小船、太阳与云
+        · 右上角 paper-clip.png —— 银质回形针
+
+   ★ 版式核心：卡内一切几何（留白 / 栏宽 / 间距 / 字号）都以卡片
+     自身宽度为基准换算（cqw，见 .card-shell 的容器查询）。
+     窗口从 1440 缩到 900，版式是连续等比缩放而不是跳变，
+     卡片宽高比恒定，生图底板几乎不发生拉伸。
+
+   ★ 留白：底板上的手绘内框线本身距边就不对称（1200×794 基准下
+     上 19 / 下 76 / 左 26 / 右 90），所以 padding 也不对称：
+     上 54 / 下 124 / 左 60 / 右 124。即「该边框线位置 + 34px 气口」，
+     内容到框线的距离四边都是 34 —— 右侧文字离卡片边缘明显宽松了，
+     长段落也永远不会压线 / 出框。
+
+   交互点：
+   1. 正文中「石黑一雄《莫失莫忘》」为椭圆药丸链接 → wiki
+   2. Materials 三个词条点击展开浮窗（图标 + 文件名，可下载）
+   3. 左栏二维码 + 05 记录的「公众号」外链到项目推文
+   4. 01 策划「策划方案」→ 计划书 PDF；02 资源「媒体」→ 抖音报道
+   5. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，
+      可拖拽弹射（纯代码，无静态图）
+   ============================================================ */
+
+:root {
+  --paper: transparent;   /* 页面底色：白底，卡片浮在白纸上；
+                                   移植到其它设计软件后改这一行即可换页面色 */
+  --panel:      #F7F2E6;   /* 浮窗背景（旧纸色） */
+  --card:       #FBF6EA;   /* 窄屏时用 CSS 画的卡纸色 */
+  --ink:        #23201A;   /* 标题墨 */
+  --ink-soft:   #3A342A;
+  --ink-mid:    #45403A;   /* 正文 */
+  --ink-faint:  #5E5748;
+  --ink-ghost:  #6B6353;   /* 小标签 */
+  --water:      #4E7387;
+  --water-deep: #3D5F73;
+  --rule:       #CFC4AB;
+  --rule-soft:  #DCD3BE;
+  --hover:      #EDE5D2;
+  --block:      rgba(255, 253, 246, .58);   /* 贴在硬纸板上的浅色纸块 */
+
+  --serif-en:   "Cormorant Garamond", Georgia, serif;
+  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
+  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
+  --label:      "Inter", "Helvetica Neue", sans-serif;
+
+  /* —— 统一动效 —— */
+  --ease-out:   cubic-bezier(.22, .61, .36, 1);
+  --ease-back:  cubic-bezier(.34, 1.42, .64, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--paper);
+  font-family: var(--sans);
+  color: var(--ink);
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* ============ 卡片外壳 ============
+   容器查询容器：卡内所有 cqw 都相对它（= 卡片宽度）换算。
+   因此卡片的“版式比例”与宽度解耦于视口 —— 任意窗口比例下
+   都是同一张卡片的连续缩放。 */
+.card-shell {
+  width: 100%;
+  max-width: 1200px;
+  container-type: inline-size;
+}
+
+/* ============ 卡片：硬纸板 ============
+   底板是生图的一张真实硬纸板（圆角 + 圆润粗糙的手裁边 + 内圈手绘细线框），
+   已抠成透明 PNG，用 <img class="board"> 铺满卡片盒；drop-shadow 沿透明轮廓走，
+   所以粗糙的毛边自己带投影，立体感来自像素本身。 */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 322px minmax(0, 1fr);
+  grid-template-columns: 26.83cqw minmax(0, 1fr);
+  column-gap: 40px;
+  column-gap: 3.33cqw;
+  align-content: start;
+  /* 留白 = 手绘框线位置 + 固定的「气口」：
+     底板实测框线距边 上 19 / 下 76 / 左 26 / 右 90（1200×794 基准），
+     线本身在底板上就不是居中的，所以留白也不能对称 ——
+     padding 各边 = 该边的框线位置 + 34px 气口。
+     这样内容到框线的距离四边都是 34，长段落永远不会压线出框。 */
+  padding: 54px 124px 124px 60px;
+  padding: 4.5cqw 10.33cqw 10.33cqw 5cqw;
+  /* 底板比例 1200 : 794 —— 锁住最小高度，底板才不会被纵向拉变形；
+     内容万一更多，让卡片自然长高即可（宁可轻微拉伸，也不裁字） */
+  min-height: 794px;
+  min-height: 66.17cqw;
+  isolation: isolate;
+}
+.board {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  filter:
+    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
+       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
+    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
+    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+}
+
+/* —— 左下角：浅色手绘补丁 + 稚拙简笔画 —— */
+.scene {
+  position: absolute;
+  left: 60px;
+  left: 5cqw;
+  bottom: 124px;
+  bottom: 10.33cqw;
+  width: 322px;
+  width: 26.83cqw;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* —— 右上角回形针 —— */
+.paper-clip {
+  position: absolute;
+  top: -2.2cqw;
+  right: 3.4cqw;
+  width: clamp(46px, 6.3cqw, 76px);
+  height: auto;
+  transform: rotate(-13deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 5px 6px rgba(30, 26, 20, .14));
+  pointer-events: none;
+  z-index: 6;
+  user-select: none;
+}
+
+/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.ink-grab {
+  position: absolute;
+  left: 0; top: 0;
+  width: 4.5cqw; height: 4.5cqw;
+  margin: -2.25cqw 0 0 -2.25cqw;
+  border-radius: 50%;
+  z-index: 7;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-grab.grabbing { cursor: grabbing; }
+.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
+.ink-anchor[data-place="edge"] {
+  position: absolute; top: 50%; left: 0;
+  width: 1px; height: 1em; margin-top: -.5em;
+  pointer-events: none;
+}
+
+/* ============ 左栏：封面 + 二维码 ============ */
+.card-left {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 1.7cqw;
+  min-width: 0;
+}
+.cover-wrap { position: relative; }
+.cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 1.2cqw;
+  display: block;
+  padding: .6cqw;
+  background: #FBF6EA;
+  box-shadow:
+    0 3px 10px rgba(74, 58, 36, .16),
+    inset 0 0 0 1px rgba(150, 132, 104, .22);
+  transform: rotate(-.6deg);
+}
+/* 一小段和纸胶带：贴在封面左上角 */
+.tape {
+  position: absolute;
+  left: -1.1cqw; top: -.9cqw;
+  width: 5.8cqw; height: 1.6cqw;
+  border-radius: 2px;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,.34), rgba(255,255,255,0) 44%),
+    rgba(206, 192, 160, .52);
+  box-shadow: 0 1px 2px rgba(74,58,36,.14), inset 0 0 6px rgba(255,255,255,.34);
+  transform: rotate(-38deg);
+  z-index: 3;
+  pointer-events: none;
+}
+.doc-link {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  text-decoration: none;
+  padding: 1.1cqw 1.25cqw;
+  border: 1px solid rgba(150, 132, 104, .38);
+  border-radius: 1.2cqw;
+  background: var(--block);
+  transition: background .25s ease, border-color .25s ease;
+}
+.doc-link:hover { background: rgba(255, 253, 246, .86); border-color: var(--water); }
+.doc-link img {
+  width: 5.8cqw; height: 5.8cqw;
+  border-radius: .7cqw;
+  display: block;
+  padding: .25cqw;
+  background: #FBF6EA;
+}
+.doc-link .t1 {
+  font-size: clamp(11px, 1.08cqw, 13px);
+  font-weight: 500; color: var(--ink);
+  letter-spacing: .02em;
+}
+.doc-link .t2 {
+  font-size: clamp(10px, 1cqw, 12px);
+  color: var(--ink-faint); margin-top: .35cqw;
+  font-family: var(--label);
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.doc-link .t2 .arr { color: var(--water); }
+
+/* ============ 右栏 ============ */
+.card-right {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  gap: 10px;
+  gap: .83cqw;              /* 与画布 itemSpacing 10 对齐，整卡更短 */
+  min-width: 0;              /* 关键：允许 1fr 真正收缩，长文本不撑破卡片 */
+}
+
+.head-row { display: flex; align-items: center; gap: 1.2cqw; flex-wrap: wrap; }
+.chip-no {
+  font-family: var(--label);
+  font-size: clamp(10px, .96cqw, 11.5px);
+  font-weight: 500;
+  background: #332D23; color: #F7F2E6;
+  padding: .42cqw 1.15cqw; border-radius: .5cqw;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(50,40,24,.22);
+}
+.kicker {
+  font-family: var(--serif-en); font-style: italic;
+  font-size: clamp(13px, 1.33cqw, 16px); color: var(--water-deep);
+}
+.title {
+  position: relative;
+  font-family: var(--serif-cn); font-weight: 600;
+  font-size: clamp(21px, 2.35cqw, 28px); color: var(--ink);
+  margin-top: 1.1cqw; letter-spacing: .01em;
+  line-height: 1.32;
+}
+.subtitle {
+  font-size: clamp(11px, 1.04cqw, 12.5px); color: var(--ink-faint);
+  margin-top: .5cqw; letter-spacing: .05em;
+}
+
+/* —— meta —— */
+.meta { margin-top: 1.5cqw; border-top: 1px solid var(--rule); }
+.meta-row { display: flex; padding: .58cqw 0; }
+.meta-row + .meta-row { border-top: 1px solid var(--rule-soft); }
+.meta-row .k {
+  width: 7.3cqw; flex: none;
+  font-family: var(--label);
+  font-size: clamp(9.5px, .875cqw, 10.5px); color: var(--ink-ghost);
+  letter-spacing: .1em; text-transform: uppercase;
+  padding-top: .25cqw;
+}
+.meta-row .v {
+  font-size: clamp(12px, 1.125cqw, 13.5px);
+  color: var(--ink-mid); line-height: 1.5;
+  min-width: 0;
+}
+
+/* —— 正文 —— */
+.body-text {
+  margin-top: 1.33cqw;
+  font-size: clamp(12.5px, 1.167cqw, 14px);
+  line-height: 1.68; color: var(--ink-mid);
+  text-align: justify;
+}
+.wiki-pill {
+  display: inline-block;
+  padding: 1px 13px 2px;
+  border: 1px solid var(--water);
+  border-radius: 999px;
+  background: rgba(78, 115, 135, .09);
+  color: var(--water-deep);
+  font-size: .92em;
+  text-decoration: none;
+  margin: 0 3px;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+  white-space: nowrap;
+}
+.wiki-pill:hover { background: var(--water); color: #fff; transform: translateY(-1px); }
+.wiki-pill .arr { font-size: .78em; margin-left: 3px; }
+
+/* —— 小节标签 —— */
+.sec-label {
+  font-family: var(--label); font-weight: 500;
+  font-size: clamp(9.5px, .875cqw, 10.5px);
+  letter-spacing: .16em; color: var(--ink-ghost);
+  text-transform: uppercase;
+  margin-top: 1.5cqw;
+}
+
+/* —— What I did：单列对齐表（行距压紧，整体高度更短） —— */
+.did-list { margin-top: .7cqw; display: flex; flex-direction: column; }
+.did {
+  display: grid;
+  grid-template-columns: 26px 52px minmax(0, 1fr);
+  grid-template-columns: 2.2cqw 4.4cqw minmax(0, 1fr);
+  align-items: baseline;
+  padding: .16cqw 0;
+}
+.did .no {
+  font-family: var(--serif-en); font-style: italic;
+  font-size: clamp(13px, 1.25cqw, 15px); color: var(--water); line-height: 1.35;
+}
+.did .t { font-size: clamp(12px, 1.125cqw, 13.5px); font-weight: 500; color: var(--ink); }
+.did .d {
+  font-size: clamp(11.5px, 1.083cqw, 13px); color: var(--ink-faint);
+  line-height: 1.4;
+  min-width: 0;
+}
+.doc-mini-link {
+  color: var(--water-deep); text-decoration: none;
+  border-bottom: 1px solid rgba(78,115,135,.45);
+  transition: color .2s ease, border-color .2s ease;
+}
+.doc-mini-link:hover { color: var(--water); border-bottom-color: var(--water); }
+.doc-mini-link .arr { font-size: .78em; margin-left: 1px; }
+
+/* —— Role：等宽三格 —— */
+.role-row {
+  margin-top: .68cqw;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .68cqw;
+}
+.role-tag {
+  font-family: var(--label);
+  font-size: clamp(10px, .917cqw, 11px); color: var(--ink-ghost);
+  border: 1px solid rgba(150, 132, 104, .42); border-radius: 999px;
+  background: rgba(255, 253, 246, .42);
+  padding: .4cqw .7cqw; letter-spacing: .02em;
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* —— Materials：等宽三格 —— */
+.mat-row {
+  margin-top: .68cqw;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .83cqw;
+}
+.mat-chip {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  text-align: left;
+  border: 1px solid rgba(150, 132, 104, .42); border-radius: 1cqw;
+  background: var(--block);
+  padding: .85cqw 2.8cqw .85cqw 1.1cqw;
+  cursor: pointer;
+  font-family: var(--sans);
+  min-width: 0;
+  transition: border-color .25s ease, background .25s ease, transform .25s ease;
+}
+.mat-chip:hover {
+  border-color: var(--water);
+  background: rgba(255, 253, 246, .86);
+  transform: translateY(-1px);
+}
+.mat-chip .row1 { display: flex; align-items: center; gap: .68cqw; min-width: 0; width: 100%; }
+.mat-chip svg { flex: none; width: 1.33cqw; height: 1.33cqw; min-width: 13px; min-height: 13px; }
+.mat-chip .n {
+  font-size: clamp(11.5px, 1.083cqw, 13px); font-weight: 500; color: var(--ink-soft);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mat-chip .c {
+  font-family: var(--label);
+  font-size: clamp(10px, .917cqw, 11px); color: var(--ink-faint);
+  padding-left: 2cqw;
+}
+.mat-chip .x {
+  position: absolute; right: 1.1cqw; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px; color: var(--ink-ghost);
+  transition: transform .25s ease, color .25s ease;
+}
+.mat-chip:hover .x { color: var(--water); }
+
+/* ============ 浮窗（资源管理器式） ============ */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(46, 38, 26, 0.34);
+  backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s ease;
+}
+.modal-mask.open { opacity: 1; pointer-events: auto; }
+.explorer {
+  width: min(560px, calc(100vw - 48px));
+  max-height: min(560px, calc(100vh - 96px));
+  background: var(--panel);
+  border: 1px solid rgba(150, 132, 104, .45);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -12px rgba(46, 36, 22, 0.34);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(10px) scale(.985);
+  transition: transform .28s cubic-bezier(.22,.6,.3,1);
+}
+.modal-mask.open .explorer { transform: none; }
+.explorer-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.explorer-head .fname { font-size: 14px; font-weight: 500; color: var(--ink); flex: 1; }
+.explorer-head .fcount { font-family: var(--label); font-size: 11.5px; color: var(--ink-ghost); }
+.explorer-close {
+  width: 26px; height: 26px; border: none; border-radius: 8px;
+  background: transparent; color: var(--ink-faint);
+  font-size: 15px; cursor: pointer; line-height: 1;
+  transition: background .2s ease, color .2s ease;
+}
+.explorer-close:hover { background: var(--hover); color: var(--ink); }
+.explorer-body {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+  overflow-y: auto;
+}
+.file-item {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  text-decoration: none;
+  padding: 10px 6px 8px;
+  border-radius: 10px;
+  transition: background .2s ease;
+}
+.file-item:hover { background: var(--hover); }
+.file-item .thumb {
+  width: 92px; height: 68px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(150, 132, 104, .45);
+  padding: 2px;
+  background: #FBF6EA;
+}
+.file-icon { width: 92px; height: 68px; display: flex; align-items: center; justify-content: center; }
+.file-item .name {
+  font-family: var(--label); font-size: 11.5px; color: var(--ink-mid);
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.explorer-foot {
+  padding: 10px 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--label); font-size: 11px; color: var(--ink-ghost);
+  display: flex; justify-content: space-between;
+}
+
+/* ============================================================
+   窄屏（视口 ≤ 880px）：双栏挤不下 —— 切成单栏。
+   ------------------------------------------------------------
+   ★ 卡纸不再另画一套：把桌面端同一张底板（card-board-v5）切成
+     「上带 / 中段 / 下带」三片拼接 ——
+     · 上带 / 下带 按卡片宽度等比缩放（含圆角、框线端头、撕边）
+     · 中段纵向撑满剩余高度（纸面与左右框线本就是竖直连续的，
+       纵向拉长只会让撕边锯齿平缓一点，不会走形）
+     → 卡片任意高度都能拼出「同一张硬纸板」：圆角、手绘墨线框、
+       粗糙撕边与桌面端完全同源，不会再出现窄窗口换一套边框的割裂感。
+   ★ 留白沿用桌面端同一套公式（5cqw / 10.33cqw / 4.5cqw / 10.33cqw）
+     = 「框线位置 + 固定气口」，等比缩放时内容到框线的距离恒定。
+   ★ 结构性尺寸（栏宽 / 字号）仍用固定 px 下限：手机宽度下 cqw
+     会缩到比文字内容还小，把栅格列压塌（meta 标签竖排、What I did
+     编号列只剩 7px），那是上一版「排版崩坏」的根源。
+   ============================================================ */
+@media (max-width: 880px) {
+  .card-shell { max-width: 640px; }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    padding: 4.5cqw 10.33cqw 10.33cqw 5cqw;
+    border-radius: 4cqw;      /* ≈ 底板外圆角，避免兜底色在角上露出方角 */
+    background: #F8F3E5;      /* 兜底色：图片未到之前也不露底 */
+  }
+  /* 卡纸 = 同一张底板的三片拼接（上带 / 中段 / 下带） */
+  .card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      url("card-board-top.png"),
+      url("card-board-bottom.png"),
+      url("card-board-mid.png");
+    background-position: top center, bottom center, center center;
+    background-size: 100% auto, 100% auto, 100% 100%;
+    background-repeat: no-repeat;
+    filter:
+      drop-shadow(0 1px 1px rgba(74, 58, 36, .16))
+      drop-shadow(0 18px 26px rgba(62, 47, 28, .18));
+    pointer-events: none;
+    z-index: 0;
+  }
+  .board { display: none; }
+
+  /* 场景小图排到内容末尾（呼应桌面端「左下角」的位置感） */
+  .card-left  { order: 1; max-width: 100%; gap: 14px; }
+  .card-right { order: 2; gap: 12px; }
+  .scene {
+    position: static;
+    order: 3;
+    width: min(64%, 280px);
+    margin: 0 auto;
+    display: block;
+  }
+  .paper-clip { width: clamp(44px, 12cqw, 60px); top: -16px; right: 18px; }
+
+  /* —— 左栏 —— */
+  .cover { border-radius: 10px; padding: 4px; }
+  .tape { width: 52px; height: 15px; left: -8px; top: -7px; }
+  .doc-link { gap: 10px; padding: 9px 11px; border-radius: 10px; }
+  .doc-link img { width: 42px; height: 42px; border-radius: 7px; }
+  .doc-link .t1 { font-size: 12.5px; }
+  .doc-link .t2 { font-size: 10.5px; margin-top: 2px; }
+
+  /* —— 右栏：标题 / meta / 正文 —— */
+  .head-row { gap: 10px; }
+  .chip-no { font-size: 10.5px; padding: 4px 10px; border-radius: 6px; }
+  .kicker { font-size: 13.5px; }
+  .title { font-size: 22px; line-height: 1.42; margin-top: 8px; }
+  .subtitle { font-size: 11.5px; margin-top: 4px; }
+
+  .meta { margin-top: 12px; }
+  .meta-row { padding: 8px 0; }
+  .meta-row .k { width: 86px; font-size: 10px; padding-top: 2px; }
+  .meta-row .v { font-size: 13px; }
+
+  .body-text { margin-top: 12px; font-size: 14px; line-height: 1.78; text-align: left; }
+
+  /* —— What I did —— */
+  .sec-label { font-size: 10px; margin-top: 16px; }
+  .did-list { margin-top: 8px; }
+  .did { grid-template-columns: 24px 44px minmax(0, 1fr); padding: 3px 0; }
+  .did .no { font-size: 13.5px; }
+  .did .t { font-size: 13px; }
+  .did .d { font-size: 12.5px; line-height: 1.55; }
+
+  /* —— Role / Materials：窄屏改纵向排布，不再硬挤三列 —— */
+  .role-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .role-tag { font-size: 11px; padding: 5px 12px; }
+  .mat-row { margin-top: 8px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mat-chip { padding: 11px 40px 11px 12px; border-radius: 12px; }
+  .mat-chip .row1 { gap: 8px; }
+  .mat-chip svg { width: 16px; height: 16px; }
+  .mat-chip .n { font-size: 13px; }
+  .mat-chip .c { font-size: 10.5px; padding-left: 24px; }
+  .mat-chip .x { right: 12px; }
+
+  /* —— 墨珠：手指热区放大到 44px —— */
+  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+}
+
+/* 手机宽度：浮窗文件网格改两列，避免缩略图挤压溢出 */
+@media (max-width: 480px) {
+  .explorer { width: calc(100vw - 32px); }
+  .explorer-body { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; }
+}
+</style>
+<style id="__dm_no_drag_style__">* { -webkit-user-drag: none !important; }</style><style id="__dm_bindable_badge_style__">[data-sp-bindable="database"]{outline:1px dashed #0088ff;outline-offset:2px;border-radius:4px;}[data-sp-bindable="database"] *{pointer-events:none !important;transition:none !important;animation:none !important;}[data-sp-bindable="database"]{transition:none !important;animation:none !important;}</style></head>
+<body data-page-node-id="gA2bSwsfj3h8dpALLprgv1" style="">
+
+<div class="card-shell" data-page-node-id="bgdyMwOOKp4vG3hmXu4rh1">
+<article class="card" id="card01" data-page-node-id="6PvNxa5OvmptHLoe8jxlOO">
+  <!-- 硬纸板底板（生图 → 抠透明）：圆角 + 圆润粗糙手裁边 + 手绘细线框 -->
+  <img class="board" src="card-board-v5.png" alt="" data-page-node-id="2IhsUkx61iWyX9dZ5mrE1F">
+  <!-- 左下角：浅色手绘补丁 + 稚拙简笔画 -->
+  <img class="scene" src="card-xi-scene.png" alt="" data-page-node-id="3J7CPcCEgK0QnAfPpEdRXD">
+  <!-- 右上角回形针 -->
+  <img class="paper-clip" src="paper-clip.png" alt="" data-page-node-id="WwCRuQRYH4hYMnQVeHzaA0">
+  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
+  <canvas class="fx-layer" data-page-node-id="fmMXdYEUEKDPDKHagtIbTU" width="954" height="2718"></canvas>
+  <div class="ink-grab" aria-hidden="true" data-page-node-id="aeXQVEcCqxvlZEMYeTW0ok" style="transform: translate3d(397.75px, 438.191px, 0px);"></div>
+
+  <!-- ===== 左栏 ===== -->
+  <div class="card-left" data-page-node-id="Mw6w8Hp5aEVr2XREq8NpxF">
+    <div class="cover-wrap" data-page-node-id="HGUBQFm8YZ5r9SRxSz6UmO">
+      <img class="cover" src="card-xi-assets/cover.jpg" alt="「晞」主题公益艺术展 现场" data-page-node-id="3lNEkyW1jrbovepJ2Godpp">
+      <span class="tape" data-page-node-id="KJ5iAuXMLJ97PyI9sMVntI"></span>
+    </div>
+    <a class="doc-link" href="https://mp.weixin.qq.com/s/J6WGqG9aa8GIL3oWYV55CA" target="_blank" rel="noopener" data-page-node-id="zq4VYKD2P1iyh7AnDzgftJ">
+      <img src="card-xi-assets/qrcode.jpg" alt="公众号二维码" data-page-node-id="F6ZLyKM0QnptCBBRyqGjxl">
+      <div data-page-node-id="AHTdT7b34XWiiYr5WJdPq9">
+        <div class="t1" data-page-node-id="2MeoAswCFign62BSdDnPA3">公众号 · 项目推文</div>
+        <div class="t2" data-page-node-id="XsC7zuUhLt2g764K6iTrxI">扫码或点击查看 <span class="arr" data-page-node-id="mzPCTasS1UCOSwBwvIeGkE">↗</span></div>
+      </div>
+    </a>
+  </div>
+
+  <!-- ===== 右栏 ===== -->
+  <div class="card-right" data-page-node-id="LM6JR9jBneuuMQ4IMCTmib">
+    <div class="head-row" data-page-node-id="behrxDiHMFQztVHwr3bDBE">
+      <span class="chip-no" data-page-node-id="ZsVmGq9o8TJr7AQIovY3il">01</span>
+      <span class="kicker" data-page-node-id="upWiZbe0hUVKFzAHCtjhC3" style="font-size: 16px;">Project Practice · 项目实践</span>
+    </div>
+    <h2 class="title" data-page-node-id="YOnHcDWz1e2a6WD8IyNIx1"><span class="ttl" data-page-node-id="lmPx2DUKchFj9cfkL7Oniq">「晞」主题公益艺术展</span><span class="ink-anchor" data-place="edge" aria-hidden="true" data-page-node-id="49NmX7wy79YELVzHE8LSLb" style="left: 370px;"></span></h2>
+    <div class="subtitle" data-page-node-id="FDVasMV5hkHNBPzbxP9x0O" style="font-size: 16px;">项目总负责人</div>
+
+    <div class="meta" data-page-node-id="wEnl5tESVJ6EY9Rm9NtExR">
+      <div class="meta-row" data-page-node-id="AtLHSIqVz7EmvhniSBNqxM">
+        <span class="k" data-page-node-id="CwDkvnbaLCjAJlQAWeqN9s" style="font-size: 12px;">Location</span>
+        <span class="v" data-page-node-id="2PzPs50ldkj0iWsmZyxr8T">陕西西安 · 龙首印象城 / 陕西咸阳 · 东周儿童村</span>
+      </div>
+      <div class="meta-row" data-page-node-id="d5N6UXT8ihRqJ9dyDDMBsO">
+        <span class="k" data-page-node-id="Px3IMHHxSgEGROUG8tbref" style="font-size: 12px;">Time</span>
+        <span class="v" data-page-node-id="muIe7kblJJmVT5U6joAEZQ">2025.07 — 2025.08</span>
+      </div>
+    </div>
+
+    <p class="body-text" data-page-node-id="1Ce0QgGAnKIL7pCpbMSg9Z">
+      灵感来源<a class="wiki-pill" href="https://baike.baidu.com/item/%E8%8E%AB%E5%A4%B1%E8%8E%AB%E5%BF%98/62262664" target="_blank" rel="noopener" data-page-node-id="SoGQzKTx0vzW7o3bUYNln9">石黑一雄《莫失莫忘》<span class="arr" data-page-node-id="XQcYsNUL1WAW5WUZa7O04Z">↗</span></a>。最开始只是想做一个不一样的社会实践。我们自主对接了陕西咸阳东周儿童村，进行了为期四天的支教与陪伴。我们将孩子们在课程中创作的原创作品带回城市，并以此策划「晞」主题公益艺术展。我作为项目总负责人，独立推进前期调研、课程设计、资源筹措、展览策划与现场执行，完成从儿童村到城市展场的一次完整实践。
+    </p>
+
+    <div class="sec-label" data-page-node-id="Gw66idjHXk9cnC7hqk4Ets" style="font-size: 14px;">/ What I did</div>
+    <div class="did-list" data-page-node-id="o0tVAxeTAkxnGrp3CxzTZT">
+      <div class="did" data-page-node-id="KHD4xDarlR5JvTewnretS8"><span class="no" data-page-node-id="KgGkTXM4vDx9U0cKFeG7Em">01</span><span class="t" data-page-node-id="fBrEMh4JOKTFR2A13Crvcn">策划</span><span class="d" data-page-node-id="WBVHZGKE4dbFdjuMqXHxNI">展览主题 · <a class="doc-mini-link" href="card-xi-assets/plan.pdf" target="_blank" rel="noopener" data-page-node-id="ObpSTxKKTPmQ0H05k8y0QG">策划方案<span class="arr" data-page-node-id="afO1lDMvqVers1cH27pvBR">↗</span></a> · 内容设计</span></div>
+      <div class="did" data-page-node-id="6YQAmMI4QAU2cSXjerFrrJ"><span class="no" data-page-node-id="ho1JQoHoMDNGuMk4bOQFv9">02</span><span class="t" data-page-node-id="36CfOD6WkDRB8EEEkWfuN0">资源</span><span class="d" data-page-node-id="pu5wMHqDPonA01DEFTjA7I">儿童村 · 赞助方 · 场地 · <a class="doc-mini-link" href="https://v.douyin.com/BzYodYWQqP4/" target="_blank" rel="noopener" data-page-node-id="9OCP7JMAoXZEIhwUUKmGhC">媒体<span class="arr" data-page-node-id="HfYtpnHTwmzy6yKKBtEAVS">↗</span></a></span></div>
+      <div class="did" data-page-node-id="vRL84T4tsCLbeBjLNwx5dt"><span class="no" data-page-node-id="0O42xH0YCM4oPqIFoQccAK">03</span><span class="t" data-page-node-id="ViAb0TzxuK1p3ftENhSr1i">视觉</span><span class="d" data-page-node-id="SCiKI9LtFDp2hDCOH5NaIb">展板 · 海报 · 场地建模</span></div>
+      <div class="did" data-page-node-id="vOzKI58D4BtEfECvaGVuD8"><span class="no" data-page-node-id="ZEHMDtr4WnmKocBPXr5cqe">04</span><span class="t" data-page-node-id="pF2fbBnvP0AqNZLQlcaDYR">执行</span><span class="d" data-page-node-id="oFN5EhDszRAsweMGqNGx6R">团队协作 · 现场布置 · 展览运营</span></div>
+      <div class="did" data-page-node-id="8dnFakrWlPKXXz67BgvIgf"><span class="no" data-page-node-id="KMzTzA5tDPuzGUyTJrlA99">05</span><span class="t" data-page-node-id="QiCzK3rFEG8oCS4MFOnUWT">记录</span><span class="d" data-page-node-id="2JvkmUykcO8pIFrBzJzCEJ"><a class="doc-mini-link" href="https://mp.weixin.qq.com/s/J6WGqG9aa8GIL3oWYV55CA" target="_blank" rel="noopener" data-page-node-id="H3T3nFgFDJehp3i3MyYNEE">公众号<span class="arr" data-page-node-id="lcxxEiiGmhHqq1SPwEFvRd">↗</span></a> · 项目资料</span></div>
+    </div>
+
+    <div class="sec-label" data-page-node-id="KCLel4hNmmsGtAm6rUAMjW" style="font-size: 14px;">/ Role</div>
+    <div class="role-row" data-page-node-id="t4lDLMCwpjPe4zxE8qIXEu">
+      <span class="role-tag" data-page-node-id="Ldj748KIql7FSQ1XQWqLoM">Project Lead</span>
+      <span class="role-tag" data-page-node-id="t6IC4sqpMZ3Wek7X4bY0SD">Creative Planning</span>
+      <span class="role-tag" data-page-node-id="tQzZE0zPoNQ3tEDc8AUPuc">Project Operations</span>
+    </div>
+
+    <div class="sec-label" data-page-node-id="zjJsrAOvTURaqZUBTeGGFt" style="font-size: 14px;">/ Materials</div>
+    <div class="mat-row" data-page-node-id="HF8Q8zz0eRKuv4BEEVuvFu">
+      <button class="mat-chip" data-folder="photos" data-page-node-id="cISgeHQgPUfohbOQvp7Ax2">
+        <span class="row1" data-page-node-id="iUI1AOAljDJdT0G5W8JmUy">
+          <svg viewBox="0 0 16 16" fill="none" data-page-node-id="js6EvMmXFrF1LxR4sCHlKk"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3.2l1.4 1.6H13a1.5 1.5 0 0 1 1.5 1.5v5.4A1.5 1.5 0 0 1 13 13H3a1.5 1.5 0 0 1-1.5-1.5v-7Z" stroke="#4E7387" stroke-width="1.2" data-page-node-id="JvmdWRKIpAFAIzZkmloCdP"></path></svg>
+          <span class="n" data-page-node-id="b1wMedX7AJpGOD85IDryWK">Exhibition Photos</span>
+        </span>
+        <span class="c" data-page-node-id="ERze3FZOVq2v2odWEyWbRl">6 files</span>
+        <span class="x" data-page-node-id="um7PeB16CwGnLIFDGjOuh0">⌄</span>
+      </button>
+      <button class="mat-chip" data-folder="model" data-page-node-id="iJP3fYcd349FMDamipKHRe">
+        <span class="row1" data-page-node-id="vGh81aViRFhY2s5gU8b81a">
+          <svg viewBox="0 0 16 16" fill="none" data-page-node-id="eLYSdCR2k9z6DWXTKTDgpi"><path d="M8 1.8 14 5v6l-6 3.2L2 11V5l6-3.2Z" stroke="#4E7387" stroke-width="1.2" stroke-linejoin="round" data-page-node-id="k3HfEOomVltDEe2H1bSOVD"></path><path d="M2 5l6 3.2L14 5M8 8.2V14" stroke="#4E7387" stroke-width="1.2" stroke-linejoin="round" data-page-node-id="P3edv61cUfxMGxCpsOLun5"></path></svg>
+          <span class="n" data-page-node-id="QephJKG2o4kr43snc18wHj">Exhibition Model</span>
+        </span>
+        <span class="c" data-page-node-id="xqg0iT49QKiyAct2LbNe4e">skp</span>
+        <span class="x" data-page-node-id="GDotbGC2Otwxb7UMH3mz5Z">⌄</span>
+      </button>
+      <button class="mat-chip" data-folder="manual" data-page-node-id="InN6mvvyE9JsREAxEk4ZTX">
+        <span class="row1" data-page-node-id="XRAUvgFCFCwOQ4OFdp49Cy">
+          <svg viewBox="0 0 16 16" fill="none" data-page-node-id="cc8iYLCKhcgvR9BDmaTrs2"><path d="M3.5 1.8h6L13 5.3v8.9a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1V2.8a1 1 0 0 1 1-1Z" stroke="#4E7387" stroke-width="1.2" data-page-node-id="OI2JArHtfGdBvu20bHqDnp"></path><path d="M9.5 1.8v3.5H13" stroke="#4E7387" stroke-width="1.2" stroke-linejoin="round" data-page-node-id="TkPnGp1IRcLvv25cNfMM4n"></path></svg>
+          <span class="n" data-page-node-id="EceuEo1lKucEpsVfCjBrpd">Manual</span>
+        </span>
+        <span class="c" data-page-node-id="DkYfsX6WUwsnCxv0mJBj03">pdf</span>
+        <span class="x" data-page-node-id="D9898LhqYiTDLO4xGwAtNN">⌄</span>
+      </button>
+    </div>
+  </div>
+</article>
+</div>
+
+<!-- ===== 资源管理器式浮窗 ===== -->
+<div class="modal-mask" id="modalMask" data-page-node-id="03wo29DhLyn3NEFE5LzA9G">
+  <div class="explorer" role="dialog" aria-modal="true" data-page-node-id="VZPJEN7tVLjFlpK4rNH5Xi">
+    <div class="explorer-head" data-page-node-id="Ol7zJkruGM8OvIXbAqHctA">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" data-page-node-id="coKXtGTJ9EFrOVTFaua7S5"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3.2l1.4 1.6H13a1.5 1.5 0 0 1 1.5 1.5v5.4A1.5 1.5 0 0 1 13 13H3a1.5 1.5 0 0 1-1.5-1.5v-7Z" stroke="#4E7387" stroke-width="1.2" data-page-node-id="DCNJxcmFnDCHbtpMINLDRO"></path></svg>
+      <span class="fname" id="exTitle" data-page-node-id="QkDR0kM5xOPTLGbACfIils"></span>
+      <span class="fcount" id="exCount" data-page-node-id="OGgZrtuYY7zypHpelzYR8v"></span>
+      <button class="explorer-close" id="exClose" aria-label="关闭" data-page-node-id="YBohrZVnzEsFKdsgWZesT8">✕</button>
+    </div>
+    <div class="explorer-body" id="exBody" data-page-node-id="3npfxx1tieGQOCvJA2AppD"></div>
+    <div class="explorer-foot" data-page-node-id="5gwbqRp85zzdkORyBHP2Ok"><span data-page-node-id="uCToqLYrPJSqOvzuULbVc6">点击文件即可下载</span><span id="exPath" data-page-node-id="Ju9L3wCplZTEFC5X6IvI8N"></span></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   文件清单：换路径 / 增删文件只改这里
+   ============================================================ */
+const FOLDERS = {
+  photos: {
+    title: "Exhibition Photos · 展览照片",
+    path: "附件三 \\ 项目落地照片 \\ 公益展会",
+    files: [
+      { name: "01.jpg", src: "card-xi-assets/photo-01.jpg", type: "image" },
+      { name: "02.jpg", src: "card-xi-assets/photo-02.jpg", type: "image" },
+      { name: "03.jpg", src: "card-xi-assets/photo-03.jpg", type: "image" },
+      { name: "04.jpg", src: "card-xi-assets/photo-04.jpg", type: "image" },
+      { name: "05.jpg", src: "card-xi-assets/photo-05.jpg", type: "image" },
+      { name: "06.jpg", src: "card-xi-assets/photo-06.jpg", type: "image" },
+    ],
+  },
+  model: {
+    title: "Exhibition Model · 展会建模",
+    path: "红旅 \\ 展会建模",
+    files: [
+      { name: "展会建模.zip", src: "card-xi-assets/model.zip", type: "skp", dl: "展会建模.zip" },
+    ],
+  },
+  manual: {
+    title: "Manual · 标准化复刻参考手册",
+    path: "红旅 \\ 复刻参考手册",
+    files: [
+      { name: "“晞”可持续帮扶项目 标准化复刻参考手册.pdf", src: "card-xi-assets/manual.pdf", type: "pdf", dl: "「晞」可持续帮扶项目标准化复刻参考手册.pdf" },
+    ],
+  },
+};
+
+/* skp / pdf 用绘制图标，图片用真实缩略图（资源管理器行为） */
+function iconFor(type) {
+  if (type === "skp") return `
+    <div class="file-icon"><svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M26 6 44 16v20L26 46 8 36V16L26 6Z" fill="#F7F2E6" stroke="#4E7387" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8 16l18 10 18-10M26 26v20" stroke="#4E7387" stroke-width="1.6" stroke-linejoin="round"/>
+      <text x="26" y="23" text-anchor="middle" font-family="Inter" font-size="7" fill="#6B6353">SKP</text>
+    </svg></div>`;
+  if (type === "pdf") return `
+    <div class="file-icon"><svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M12 4h20l8 8v36H12V4Z" fill="#F7F2E6" stroke="#B8BDB9" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 4v8h8" stroke="#B8BDB9" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="8" y="28" width="26" height="14" rx="3" fill="#C75450"/>
+      <text x="21" y="38" text-anchor="middle" font-family="Inter" font-weight="600" font-size="9" fill="#fff">PDF</text>
+    </svg></div>`;
+  return "";
+}
+
+const mask   = document.getElementById("modalMask");
+const exT    = document.getElementById("exTitle");
+const exC    = document.getElementById("exCount");
+const exB    = document.getElementById("exBody");
+const exP    = document.getElementById("exPath");
+
+function openFolder(key) {
+  const f = FOLDERS[key];
+  exT.textContent = f.title;
+  exC.textContent = f.files.length + " 个文件";
+  exP.textContent = f.path;
+  exB.innerHTML = f.files.map(file => {
+    const media = file.type === "image"
+      ? `<img class="thumb" src="${file.src}" alt="${file.name}">`
+      : iconFor(file.type);
+    /* PDF 用新标签页打开（在 iframe 里内嵌会顶掉卡片、关不掉），其余文件直接下载 */
+    const attrs = file.type === "pdf"
+      ? `target="_blank" rel="noopener"`
+      : (file.dl ? `download="${file.dl}"` : "download");
+    return `<a class="file-item" href="${file.src}" ${attrs}>
+      ${media}<span class="name" title="${file.name}">${file.name}</span></a>`;
+  }).join("");
+  mask.classList.add("open");
+}
+function closeFolder() { mask.classList.remove("open"); }
+
+document.querySelectorAll(".mat-chip").forEach(btn =>
+  btn.addEventListener("click", () => openFolder(btn.dataset.folder)));
+document.getElementById("exClose").addEventListener("click", closeFolder);
+mask.addEventListener("click", e => { if (e.target === mask) closeFolder(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFolder(); });
+</script>
+
+<script src="ink-drop.js"></script>
+
+
+
+</body></html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="cHwuvM4LTvv3cpdmABFAxx" data-dm-ref="1"><head data-page-node-id="XgWuIrtYXOeH2eISjXvjHz">
+<meta charset="UTF-8" data-page-node-id="OF4nvxtnoUWI4wd4bxrZD2">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="bhDjAiCNbGGdEMTfGQDjsf">
+<title>Project Card 02 · 毕马威华振会计师事务所 审计实习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-page-node-id="Z0XWncQUPvV3MJSai5EKiM">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Noto+Serif+SC:wght@500;600&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet" data-page-node-id="DdsVaTnBspwG2OOdFCz0XA">
+<style>
+/* ============================================================
+   Projects 卡片组件 · 02 毕马威华振会计师事务所（审计实习）
+   ------------------------------------------------------------
+   与卡片 01 共用同一套字体 / 字号 / 颜色变量与版式比例，
+   只把「卡面材质」换成：浅蓝色毛毡纸板（生图 → 抠透明）
+        · 底板 card-board-blue.png —— 浅蓝毛毡，圆角 + 软毛边 +
+          内圈一道手绘摇晃细墨线框
+
+   ★ 版式核心：卡内一切几何都以卡片自身宽度为基准换算（cqw），
+     窗口缩放时是同一张卡的连续等比缩放。
+
+   ★ 留白：与 01 同规则 —— 底板上的手绘框线本身不居中
+     （1200×809 基准实测 上 120 / 下 134 / 左 125 / 右 161），
+     所以 padding 四边各算各的：padding = 该边框线位置 + 28px 气口。
+     内容到框线四边恒为 28px，长段落永不压线出框。
+
+   ★ 卡面：底板切成「上带 / 中段 / 下带」三片拼接（见 .card::before）。
+     本卡内容比 01 多、高度更高，整张 fill 拉伸会让圆角与框线走形；
+     拼接后上下带按宽度等比、中段纵向撑满剩余高度 ——
+     任意卡片高度都是同一张毛毡，圆角 / 墨线 / 软毛边永不变形，
+     桌面端与窄屏也共用这一套，不再出现两套边框。
+
+   交互点：
+   1. 卡片底部 Attachment 芯片 → 打开浮窗查看原件
+      （置顶图只作画面，不再重复挂「查看原件」入口）
+   2. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，可拖拽弹射
+   ============================================================ */
+
+:root {
+  --paper: transparent;   /* 页面底色：白底，卡片浮在白纸上；
+                                   移植到其它设计软件后改这一行即可换页面色 */
+  --panel:      #F7F2E6;   /* 浮窗背景 */
+  --felt:       #B9D2DE;   /* 毛毡兜底色（已不再用，保留作颜色参考；底板到位后） */
+  --ink:        #23201A;
+  --ink-soft:   #3A342A;
+  --ink-mid:    #45403A;
+  --ink-faint:  #5E5748;
+  --ink-ghost:  #6B6353;
+  --water:      #4E7387;
+  --water-deep: #3D5F73;
+  --rule:       #CFC4AB;
+  --rule-soft:  #DCD3BE;
+  --hover:      #EDE5D2;
+  --block:      rgba(255, 253, 246, .58);
+
+  --serif-en:   "Cormorant Garamond", Georgia, serif;
+  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
+  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
+  --label:      "Inter", "Helvetica Neue", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--paper);
+  font-family: var(--sans);
+  color: var(--ink);
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* ============ 卡片外壳：容器查询容器 ============ */
+.card-shell {
+  width: 100%;
+  max-width: 1200px;
+  container-type: inline-size;
+}
+
+/* ============ 卡片 ============ */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 322px minmax(0, 1fr);
+  grid-template-columns: 26.83cqw minmax(0, 1fr);
+  column-gap: 40px;
+  column-gap: 3.33cqw;
+  align-content: start;
+  /* 留白 = 手绘框线位置 + 28px 气口（框线 120/134/125/161，1200×809 基准） */
+  padding: 148px 189px 162px 153px;
+  padding: 12.33cqw 15.75cqw 13.5cqw 12.75cqw;
+  /* 底板原生比例 1200 : 809 —— 锁住最小高度；内容更多时卡片自然长高，
+     由三片拼接的中段承担（上下带不变形，所以绝不走形、也绝不裁字） */
+  min-height: 809px;
+  min-height: 67.42cqw;
+  isolation: isolate;
+  border-radius: 3.4cqw;     /* ≈ 毛毡板外圆角，仅兜底用 */
+  background: transparent;
+}
+
+/* 卡面 = 同一张毛毡底板的三片拼接：上带 / 下带按宽度等比，
+   中段按宽度等比后「纵向平铺」撑满剩余高度。
+   ★ 中段为什么选平铺而不是拉伸：手机端单栏时卡片会高到 1100px+，
+     中段要撑 6~7 倍高度，直接拉伸会把毛毡纤维拉成纵向拉丝（一眼假）；
+     中段已做「首尾无缝」处理（末 48 行渐变为首 48 行再裁掉首 48 行），
+     平铺起来接缝不可见，纹理比例也永远是原样。
+   三片都由「卡片宽度」驱动缩放，所以圆角 / 墨线 / 软毛边在任何
+   卡片高度、任何窗口宽度下都保持同源同比例。 */
+.card::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    url("card-board-blue-top.webp"),
+    url("card-board-blue-bottom.webp"),
+    url("card-board-blue-mid.webp");
+  background-position: top center, bottom center, center center;
+  background-size: 100% auto, 100% auto, 100% auto;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  filter:
+    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
+       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
+    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
+    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* —— 右上角回形针 —— */
+.paper-clip {
+  position: absolute;
+  top: -2.2cqw;
+  right: 3.4cqw;
+  width: clamp(46px, 6.3cqw, 76px);
+  height: auto;
+  transform: rotate(-13deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 7px 9px rgba(30, 26, 20, .22));
+  pointer-events: none;
+  z-index: 6;
+  user-select: none;
+}
+
+/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.ink-grab {
+  position: absolute;
+  left: 0; top: 0;
+  width: 4.5cqw; height: 4.5cqw;
+  margin: -2.25cqw 0 0 -2.25cqw;
+  border-radius: 50%;
+  z-index: 7;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-grab.grabbing { cursor: grabbing; }
+.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
+.ink-anchor[data-place="edge"], .ink-anchor[data-place="frame"] {
+  position: absolute; top: 50%; left: 0;
+  width: 1px; height: 1em; margin-top: -.5em;
+  pointer-events: none;
+}
+/* 语义单元不拆行（「（特殊普通合伙）」这类括号内容不从中断开） */
+.nb { white-space: nowrap; }
+
+/* ============ 左栏：置顶图 ============ */
+.card-left {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 1.7cqw;
+  min-width: 0;
+}
+.doc-wrap { position: relative; margin: 0; }
+/* 置顶图：KPMG 办公区实拍，按 4:3 原始比例整幅展示，不裁切、不缩放变形 */
+.top-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 1.2cqw;
+  padding: .6cqw;
+  background: #FBF6EA;
+  box-shadow:
+    0 3px 10px rgba(74, 58, 36, .16),
+    inset 0 0 0 1px rgba(150, 132, 104, .22);
+  transform: rotate(-.6deg);
+}
+/* 和纸胶带 */
+.tape {
+  position: absolute;
+  left: -1.1cqw; top: -.9cqw;
+  width: 5.8cqw; height: 1.6cqw;
+  border-radius: 2px;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,.34), rgba(255,255,255,0) 44%),
+    rgba(206, 192, 160, .52);
+  box-shadow: 0 1px 2px rgba(74,58,36,.14), inset 0 0 6px rgba(255,255,255,.34);
+  transform: rotate(-38deg);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ============ 右栏 ============ */
+.card-right {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  gap: 10px;
+  gap: .83cqw;
+  min-width: 0;
+}
+
+.head-row { display: flex; align-items: center; gap: 1.2cqw; flex-wrap: wrap; }
+.chip-no {
+  font-family: var(--label);
+  font-size: clamp(10px, .96cqw, 11.5px);
+  font-weight: 500;
+  background: #2C3A42; color: #F7F2E6;
+  padding: .42cqw 1.15cqw; border-radius: .5cqw;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(30,44,52,.24);
+}
+.kicker {
+  font-family: var(--serif-en); font-style: italic;
+  font-size: clamp(13px, 1.33cqw, 16px); color: var(--water-deep);
+}
+.title {
+  position: relative;
+  font-family: var(--serif-cn); font-weight: 600;
+  font-size: clamp(21px, 2.35cqw, 28px); color: var(--ink);
+  margin-top: 1.1cqw; letter-spacing: .01em;
+  line-height: 1.32;
+}
+.subtitle {
+  font-size: clamp(11px, 1.04cqw, 12.5px); color: var(--ink-faint);
+  margin-top: .5cqw; letter-spacing: .05em;
+}
+
+/* —— meta —— */
+.meta { margin-top: 1.5cqw; border-top: 1px solid var(--rule); }
+.meta-row { display: flex; padding: .58cqw 0; }
+.meta-row + .meta-row { border-top: 1px solid var(--rule-soft); }
+.meta-row .k {
+  width: 7.3cqw; flex: none;
+  font-family: var(--label);
+  font-size: clamp(9.5px, .875cqw, 10.5px); color: var(--ink-ghost);
+  letter-spacing: .1em; text-transform: uppercase;
+  padding-top: .25cqw;
+}
+.meta-row .v {
+  font-size: clamp(12px, 1.125cqw, 13.5px);
+  color: var(--ink-mid); line-height: 1.5;
+  min-width: 0;
+}
+
+/* —— 正文 —— */
+.body-text {
+  margin-top: 1.33cqw;
+  font-size: clamp(12.5px, 1.167cqw, 14px);
+  line-height: 1.68; color: var(--ink-mid);
+  text-align: justify;
+}
+.body-text + .body-text { margin-top: .7cqw; }
+
+/* —— 小节标签 —— */
+.sec-label {
+  font-family: var(--label); font-weight: 500;
+  font-size: clamp(9.5px, .875cqw, 10.5px);
+  letter-spacing: .16em; color: var(--ink-ghost);
+  text-transform: uppercase;
+  margin-top: 1.5cqw;
+}
+
+/* —— Role：等宽三格 —— */
+.role-row {
+  margin-top: .68cqw;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .68cqw;
+}
+.role-tag {
+  font-family: var(--label);
+  font-size: clamp(10px, .917cqw, 11px); color: var(--ink-ghost);
+  border: 1px solid rgba(110, 138, 156, .5); border-radius: 999px;
+  background: rgba(255, 253, 246, .42);
+  padding: .4cqw .7cqw; letter-spacing: .02em;
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* —— Attachment：文件芯片 —— */
+.att-row { margin-top: .68cqw; }
+.att-chip {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(110, 138, 156, .5); border-radius: 1cqw;
+  background: var(--block);
+  padding: .85cqw 2.8cqw .85cqw 1.1cqw;
+  cursor: pointer;
+  font-family: var(--sans);
+  min-width: 0;
+  transition: border-color .25s ease, background .25s ease, transform .25s ease;
+}
+.att-chip:hover {
+  border-color: var(--water);
+  background: rgba(255, 253, 246, .86);
+  transform: translateY(-1px);
+}
+.att-chip .row1 { display: flex; align-items: center; gap: .68cqw; min-width: 0; width: 100%; }
+.att-chip .mini {
+  flex: none;
+  width: 1.5cqw; height: 2cqw;
+  min-width: 15px; min-height: 20px;
+  object-fit: cover;
+  border: 1px solid rgba(150, 132, 104, .5);
+  border-radius: 2px;
+  background: #fff;
+}
+.att-chip .n {
+  font-size: clamp(11.5px, 1.083cqw, 13px); font-weight: 500; color: var(--ink-soft);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.att-chip .c {
+  font-family: var(--label);
+  font-size: clamp(10px, .917cqw, 11px); color: var(--ink-faint);
+  padding-left: 2.2cqw;
+}
+.att-chip .x {
+  position: absolute; right: 1.1cqw; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px; color: var(--ink-ghost);
+  transition: transform .25s ease, color .25s ease;
+}
+.att-chip:hover .x { color: var(--water); }
+
+/* ============ 浮窗：查看脱敏原件 ============ */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(38, 44, 46, 0.42);
+  backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s ease;
+}
+.modal-mask.open { opacity: 1; pointer-events: auto; }
+.viewer {
+  width: min(760px, calc(100vw - 40px));
+  max-height: min(86vh, 940px);
+  background: var(--panel);
+  border: 1px solid rgba(150, 132, 104, .45);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -12px rgba(30, 36, 38, 0.4);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(10px) scale(.985);
+  transition: transform .28s cubic-bezier(.22,.6,.3,1);
+}
+.modal-mask.open .viewer { transform: none; }
+.viewer-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.viewer-head .fname { font-size: 14px; font-weight: 500; color: var(--ink); flex: 1; }
+.viewer-head .fmeta { font-family: var(--label); font-size: 11.5px; color: var(--ink-ghost); }
+.viewer-close {
+  width: 26px; height: 26px; border: none; border-radius: 8px;
+  background: transparent; color: var(--ink-faint);
+  font-size: 15px; cursor: pointer; line-height: 1;
+  transition: background .2s ease, color .2s ease;
+}
+.viewer-close:hover { background: var(--hover); color: var(--ink); }
+.viewer-body {
+  padding: 18px;
+  overflow-y: auto;
+  background: #EFEBE0;
+  display: flex; justify-content: center;
+}
+.viewer-body img {
+  max-width: 100%;
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(40, 44, 46, .22);
+  background: #fff;
+}
+
+/* ============================================================
+   窄屏（视口 ≤ 880px）：双栏挤不下 —— 切成单栏。
+   卡面仍是同一套三片拼接，所以边框 / 圆角 / 毛边与桌面端完全一致；
+   留白继续沿用桌面那套 cqw 公式（= 同款毛毡板等比缩小，气口比例恒定）。
+   结构性尺寸（栏宽 / 字号）用固定 px 下限：手机宽度下 cqw 会缩到
+   比文字内容还小，把栅格列压塌。
+   ============================================================ */
+@media (max-width: 880px) {
+  .card-shell { max-width: 640px; }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    padding: 12.33cqw 15.75cqw 13.5cqw 12.75cqw;
+  }
+
+  .card-left  { order: 1; max-width: 100%; gap: 14px; }
+  .card-right { order: 2; gap: 12px; }
+  .paper-clip { width: clamp(44px, 12cqw, 60px); top: -16px; right: 18px; }
+
+  /* —— 左栏 —— */
+  .top-photo { border-radius: 10px; padding: 4px; }
+  .tape { width: 52px; height: 15px; left: -8px; top: -7px; }
+
+  /* —— 右栏 —— */
+  .head-row { gap: 10px; }
+  .chip-no { font-size: 10.5px; padding: 4px 10px; border-radius: 6px; }
+  .kicker { font-size: 13.5px; }
+  .title { font-size: 20px; line-height: 1.42; margin-top: 8px; }
+  .subtitle { font-size: 11.5px; margin-top: 4px; }
+
+  .meta { margin-top: 12px; }
+  .meta-row { padding: 8px 0; }
+  .meta-row .k { width: 72px; font-size: 10px; padding-top: 2px; }
+  .meta-row .v { font-size: 13px; }
+
+  .body-text { margin-top: 12px; font-size: 14px; line-height: 1.78; text-align: left; }
+  .body-text + .body-text { margin-top: 8px; }
+
+  .sec-label { font-size: 10px; margin-top: 16px; }
+
+  /* Role / Attachment：窄屏纵向排布，不再硬挤三列 */
+  .role-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .role-tag { font-size: 11px; padding: 5px 12px; }
+  .att-chip { padding: 11px 40px 11px 12px; border-radius: 12px; }
+  .att-chip .row1 { gap: 8px; }
+  .att-chip .mini { width: 18px; height: 24px; }
+  .att-chip .n { font-size: 13px; }
+  .att-chip .c { font-size: 10.5px; padding-left: 26px; }
+  .att-chip .x { right: 12px; }
+
+  /* —— 墨珠：手指热区放大到 44px —— */
+  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+
+  /* —— 浮窗 —— */
+  .viewer { width: calc(100vw - 28px); max-height: 88vh; }
+  .viewer-body { padding: 12px; }
+  .viewer-head .fmeta { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; }
+}
+</style>
+<style id="__dm_no_drag_style__">* { -webkit-user-drag: none !important; }</style><style id="__dm_bindable_badge_style__">[data-sp-bindable="database"]{outline:1px dashed #0088ff;outline-offset:2px;border-radius:4px;}[data-sp-bindable="database"] *{pointer-events:none !important;transition:none !important;animation:none !important;}[data-sp-bindable="database"]{transition:none !important;animation:none !important;}</style></head>
+<body data-page-node-id="lLCSgnqLLHJk1nKGqRvcLU" style="">
+
+<div class="card-shell" data-page-node-id="4a2FFgoVlCvSjycKedxGY8">
+<article class="card" id="card02" data-page-node-id="caGaaOBVaKFnu7Z591Jfvn">
+  <!-- 右上角回形针 -->
+  <img class="paper-clip" src="paper-clip.png" alt="" data-page-node-id="k9ZZBWXtcxmwqzSRYEGc0Z">
+  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
+  <canvas class="fx-layer" data-page-node-id="zLrHQuDqUcqjrF9ngzf74u" width="665" height="1763"></canvas>
+  <div class="ink-grab" aria-hidden="true" data-page-node-id="CqmzkzdjeA36lo2fhz1XaH" style="transform: translate3d(305.946px, 342.344px, 0px);"></div>
+
+  <!-- ===== 左栏：置顶图（办公室实拍） ===== -->
+  <div class="card-left" data-page-node-id="GGLusNeG4dpeeMSl9Pz4F6">
+    <figure class="doc-wrap" data-page-node-id="frPVjazrLhY0IhOubeUrVK">
+      <img class="top-photo" src="card-intern-assets/kpmg-office.webp" alt="毕马威华振会计师事务所 办公区实习留影" data-page-node-id="LTzRPekMSGfujlnVl9PigY">
+      <span class="tape" data-page-node-id="CC0lZt5xwEdzB7pCaiiONO"></span>
+    </figure>
+  </div>
+
+  <!-- ===== 右栏 ===== -->
+  <div class="card-right" data-page-node-id="8N3GhriX7tzf1YqnuC0OLu">
+    <div class="head-row" data-page-node-id="WPJYstP1lfnYEpoJLbxUQD">
+      <span class="chip-no" data-page-node-id="U5jbwJmrKkwteEvivt9PnC">02</span>
+      <span class="kicker" data-page-node-id="ds3qZmndDt9SmnAj7Ai3f9">Internship · 实习经历</span>
+    </div>
+    <h2 class="title" data-page-node-id="vcVNkmmzhfEz2IHBQBQsiC"><span class="ttl" data-page-node-id="xUEupomaPpf2jaKBkM3bIG">毕马威华振会计师事务所<span class="nb" data-page-node-id="rfK2IYhH4HSoEgpDSgTDXw">（特殊普通合伙）</span>天津分所</span><span class="ink-anchor" data-place="frame" aria-hidden="true" data-page-node-id="gD8cmndGGGTGYgYBAI65bt" style="left: 257px;"></span></h2>
+    <div class="subtitle" data-page-node-id="MfmpwGA238J9dOwINO90Ai" style="font-size: 14px; color: rgb(64, 64, 64); font-weight: 700;">FS组 · 审计实习</div>
+
+    <div class="meta" data-page-node-id="2yAYOcde4R41lqSidiAquu">
+      <div class="meta-row" data-page-node-id="Gj0409jYwdpOsXTYCTFJ0o">
+        <span class="k" data-page-node-id="4loGvyG9MZGuk5ZcpCdFCU">Time</span>
+        <span class="v" data-page-node-id="4wsEI1fFCauTvnHFAA3ezH">2026.07 — 2026.08</span>
+      </div>
+    </div>
+
+    <p class="body-text" data-page-node-id="PDuY6Y2PWs7qx0P3k3u17M">参与基金清算及持有型不动产 ABS 验资项目，负责数据处理、项目协调与报告交付。</p>
+    <p class="body-text" data-page-node-id="tOjAYRNhuwyq2Ggo81Fkdl">完成科目余额表、凭证查询表的数据清洗与两期匹配，参与借贷符号转换、期初余额重述及 Roll 制报告；在 ABS 验资项目中协调客户、托管银行与内部团队，跟进询证、回函、报告审批等关键节点，并完成数据勾稽与资金流水核查。</p>
+
+    <div class="sec-label" data-page-node-id="n1hBGkjWdHIyuFrDEkiKRd">/ Role</div>
+    <div class="role-row" data-page-node-id="oAyOo3eEvvOucEgkdwjgnE">
+      <span class="role-tag" data-page-node-id="lXwRGkFtkMS30IHOUzkF1D">Data Processing</span>
+      <span class="role-tag" data-page-node-id="5ZHunJTxPNXxYdzBwj0z48">Project Coordination</span>
+      <span class="role-tag" data-page-node-id="Q5J7hDkrizEVOrs00TloIg">Audit Delivery</span>
+    </div>
+
+    <div class="sec-label" data-page-node-id="4Tx6E8969wHJR7UHE9YZjz">/ Attachment</div>
+    <div class="att-row" data-page-node-id="NkE4vQxVZE7hxpe48Beusl">
+      <button class="att-chip" data-open="cert" type="button" data-page-node-id="ATCBIOrHIrv6DzLpzhxgam">
+        <span class="row1" data-page-node-id="L4DyCdefdT8ns9cB9PGLn5">
+          <img class="mini" src="card-intern-assets/internship-cert-thumb.jpg" alt="" data-page-node-id="or826Lh15V48mbG2Rqj430">
+          <span class="n" data-page-node-id="NveoMdla8NL7lA4SftYwI9">Internship Certificate · 实习证明</span>
+        </span>
+        <span class="c" data-page-node-id="naHtiVIWIBwAZkvIINdXc9">PNG 文件</span>
+        <span class="x" data-page-node-id="5DPWAXBsXhrH76pLF8FLgB">⌄</span>
+      </button>
+    </div>
+  </div>
+</article>
+</div>
+
+<!-- ===== 浮窗：查看脱敏原件 ===== -->
+<div class="modal-mask" id="modalMask" data-page-node-id="CblGd8RTfOeKMqe6qnBRqS">
+  <div class="viewer" role="dialog" aria-modal="true" data-page-node-id="BbdsSMSKFK3gFtcBESNgiL">
+    <div class="viewer-head" data-page-node-id="yGiNToJ7z828YdK4MgyBmE">
+      <span class="fname" data-page-node-id="GP12sA75Ju9qt3DLszviiH">KPMG 实习证明</span>
+      <span class="fmeta" data-page-node-id="INGFDus7ykvg8vseFcY3Kb">1440 × 1920 · PNG</span>
+      <button class="viewer-close" id="vwClose" aria-label="关闭" data-page-node-id="ooG2MngjjwUdJ23HiQGaV6">✕</button>
+    </div>
+    <div class="viewer-body" data-page-node-id="aysZhDaBeqb5BZ2uzBwRU2">
+      <img src="card-intern-assets/internship-cert.png" alt="毕马威华振会计师事务所 实习证明" data-page-node-id="ljNUPAaEd77Htp8zXZZgI7">
+    </div>
+  </div>
+</div>
+
+<script>
+const mask   = document.getElementById("modalMask");
+const vwClose = document.getElementById("vwClose");
+
+function openCert() { mask.classList.add("open"); }
+function closeCert() { mask.classList.remove("open"); }
+
+document.querySelectorAll("[data-open='cert']").forEach(el =>
+  el.addEventListener("click", openCert));
+vwClose.addEventListener("click", closeCert);
+mask.addEventListener("click", e => { if (e.target === mask) closeCert(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCert(); });
+</script>
+
+<script src="ink-drop.js"></script>
+
+
+</body></html>

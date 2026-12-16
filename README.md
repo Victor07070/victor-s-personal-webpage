@@ -1,5 +1,6 @@
 # 素水 Still Waters — Victor Ye 个人网站
-
+访问链接：
+**https://victor-s-personal-webpage.pages.dev/**
 纯静态站点（HTML + CSS + 原生 JS），无构建步骤，无需安装任何依赖。
 
 ## 目录结构
@@ -38,25 +39,3 @@ cd 项目目录
 python -m http.server 8000
 # 浏览器打开 http://localhost:8000
 ```
-
-## 部署到 GitHub Pages
-
-1. 在 GitHub 新建仓库，把本目录内的**全部文件**提交推送（含 `project-cards/`）。
-2. 仓库页面 → **Settings → Pages**。
-3. Source 选 **Deploy from a branch**，Branch 选 `main`、目录选 `/ (root)`，保存。
-4. 等 1–2 分钟，刷新页面，顶部会出现访问地址：`https://<用户名>.github.io/<仓库名>/`。
-
-## 部署后自查
-
-- 首页纸纹、标题、垂钓者是否显示（字体走自托管，不依赖外网）
-- 点水下的小包 → 能否进入 PROJECTS，三张卡片是否正常
-- 从首页点击 Projects 导航或小包，镜头会以小包当前的位置为中心推进。系统开启「减少动态效果」时跳过推进，游鱼和气泡保持静止。
-- 卡片里的 PDF 是否**在新标签页**打开（浏览器自带阅读器可保存），Materials 里的建模 zip 能否下载
-- 鼠标靠近海鸥会加快振翅。点击、轻触或用键盘选中后按回车，三只海鸥会依次飞起、滑回。
-- 点导航 Trace 或首页的鱼漂，水纹放大后进入诗页。开启「减少动态效果」时跳过推进和振翅。
-
-## 备注
-
-- PDF 一律 `target="_blank"` 新标签页打开：卡片是以 iframe 嵌入的，PDF 若在 iframe 内加载会顶掉卡片内容、导致浮窗关不掉。
-- `card-xi-assets/model.zip` 约 22 MB，仅在点击下载后传输。进入 Projects 时只加载当前卡片及轻量纸边，后续翻卡按需加载，已打开的卡片保留在当前页面中。
-- 站内所有路径均为相对路径，换域名或子目录部署无需改代码。

@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Project Card 03 · 元气森林第五届高校创新挑战赛 调弦茶 Tune·Tea</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    Projects 卡片组件 · 03 元气森林高校创新挑战赛（调弦茶 Tune·Tea）
@@ -31,7 +29,7 @@
    交互点：
    1. Materials 里的缩略图 / PPT 首页 → 打开浮窗逐张查看
       （只提供查看，不提供下载）
-   2. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，可拖拽弹射
+
    ============================================================ */
 
 :root {
@@ -51,10 +49,10 @@
   --hover:      #EDE5D2;
   --block:      rgba(255, 253, 246, .58);
 
-  --serif-en:   "Cormorant Garamond", Georgia, serif;
-  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
-  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
-  --label:      "Inter", "Helvetica Neue", sans-serif;
+  --serif-en: Georgia, "Times New Roman", serif;
+  --serif-cn: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --label: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -96,10 +94,6 @@ body {
      由三片拼接的中段承担（上下带不变形，所以绝不走形、也绝不裁字） */
   min-height: 879px;
   min-height: 73.24cqw;
-  /* 手绘框线内缘距卡片外缘（实测 左95 / 右96 / 上89 / 下97，取最大值 97）——
-     告诉墨珠「框线在这里」：静止位算到框线而非 padding 边，
-     拖拽弹射时也不会越过框线飞到纸外边带里。 */
-  --frame-r: 8.09cqw;
   isolation: isolate;
   border-radius: 4.9cqw;     /* ≈ 纸板外圆角，仅兜底用 */
   background: transparent;
@@ -127,20 +121,21 @@ body {
   position: absolute; inset: 0;
   background-image:
     url("card-board-doodle-top.webp"),
-    url("card-board-doodle-bottom.webp"),
-    url("card-board-doodle-mid.webp");
-  background-position: top center, bottom center, center center;
-  background-size: 100% auto, 100% auto, 100% auto;
-  background-repeat: no-repeat, no-repeat, repeat-y;
-  filter:
-    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
-       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
-    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
-    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+    url("card-board-doodle-bottom.webp");
+  background-position: top center, bottom center;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+
   pointer-events: none;
   z-index: 0;
 }
 
+.card::after {
+  content: "";
+  top: calc(9.56cqw - 1px);
+  bottom: calc(10.22cqw - 1px);
+  background-image: url("card-board-doodle-mid.webp");
+}
 /* —— 右上角回形针 —— */
 .paper-clip {
   position: absolute;
@@ -156,32 +151,6 @@ body {
   user-select: none;
 }
 
-/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
-.fx-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 4;
-}
-.ink-grab {
-  position: absolute;
-  left: 0; top: 0;
-  width: 4.5cqw; height: 4.5cqw;
-  margin: -2.25cqw 0 0 -2.25cqw;
-  border-radius: 50%;
-  z-index: 7;
-  touch-action: none;
-  cursor: grab;
-  -webkit-tap-highlight-color: transparent;
-}
-.ink-grab.grabbing { cursor: grabbing; }
-.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
-.ink-anchor[data-place="edge"], .ink-anchor[data-place="frame"] {
-  position: absolute; top: 50%; left: 0;
-  width: 1px; height: 1em; margin-top: -.5em;
-  pointer-events: none;
-}
 
 /* ============ 左栏：置顶图（产品海报） ============ */
 .card-left {
@@ -509,8 +478,6 @@ body {
   .mat-wide { border-radius: 10px; }
   .mat-badge { right: 7px; bottom: 7px; font-size: 9.5px; padding: 3px 7px; border-radius: 5px; }
 
-  /* —— 墨珠：手指热区放大到 44px —— */
-  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 
   /* —— 浮窗 —— */
   .viewer { width: calc(100vw - 28px); max-height: 90vh; }
@@ -525,16 +492,14 @@ body {
   * { transition-duration: .01ms !important; }
 }
 </style>
+<link rel="stylesheet" href="card-details.css">
 </head>
 <body>
 
 <div class="card-shell">
 <article class="card" id="card03">
   <!-- 右上角回形针 -->
-  <img class="paper-clip" src="paper-clip.png" alt="">
-  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
-  <canvas class="fx-layer"></canvas>
-  <div class="ink-grab" aria-hidden="true"></div>
+  <img class="paper-clip" src="paper-clip.webp" alt="">
 
   <!-- ===== 左栏：置顶图（调弦茶产品海报） ===== -->
   <div class="card-left">
@@ -551,7 +516,7 @@ body {
       <span class="chip-no">03</span>
       <span class="kicker">Competition · 商赛方案</span>
     </div>
-    <h2 class="title"><span class="ttl">调弦茶 Tune·Tea</span><span class="ink-anchor" data-place="frame" aria-hidden="true"></span></h2>
+    <h2 class="title">调弦茶 Tune·Tea</h2>
     <div class="subtitle">元气森林第五届高校创新挑战赛 · 团队队长</div>
 
     <div class="meta">
@@ -614,7 +579,7 @@ body {
         <div class="mat-row one">
           <button class="mat-wide" type="button" data-gallery="deck" data-index="0"
                   aria-label="查看 项目方案 PPT">
-            <img src="card-award-assets/deck-p1.webp" alt="项目方案 PPT 首页">
+            <img src="card-award-assets/deck-thumb.webp" alt="项目方案 PPT 首页">
             <span class="mat-badge">PDF · 6 页</span>
           </button>
         </div>
@@ -633,7 +598,7 @@ body {
       <button class="viewer-close" id="vwClose" aria-label="关闭">✕</button>
     </div>
     <div class="viewer-body">
-      <img id="vwImg" src="" alt="">
+      <img id="vwImg" alt="">
       <div class="vw-nav" id="vwNav" hidden>
         <button id="vwPrev" type="button" aria-label="上一张">‹</button>
         <button id="vwNext" type="button" aria-label="下一张">›</button>
@@ -714,6 +679,5 @@ document.addEventListener("keydown", e => {
 });
 </script>
 
-<script src="ink-drop.js"></script>
 
 </body></html>

@@ -1,7 +1,6 @@
 # Projects 卡片组件包（3 张，可直接移植）
 
-三张独立的「项目卡片」HTML 组件，各带手绘纸质底板（透明背景、可浮在任意页面底色上）、
-水墨墨珠交互（可拖拽/弹射）、素材浮窗查看器。响应式：桌面双栏、窄屏（≤880px）自动单栏。
+每张卡片都有独立的 HTML、手绘纸质底板和素材查看器。卡片可用宽度在 880px 以内时，双栏切换为单栏。
 
 ## 文件
 
@@ -11,27 +10,19 @@
 | project-card-intern.html | 02 | 毕马威华振会计师事务所 · 审计实习 |
 | project-card-award.html | 03 | 元气森林高校创新挑战赛 · 调弦茶 Tune·Tea |
 
-其余文件为三张卡片引用的底板切片、素材图与共用脚本（ink-drop.js、paper-clip.png），
-**与 HTML 必须保持在同一目录**（本包内路径已平铺，解压即用，勿改动相对路径）。
+三张卡片共用 `card-details.css` 和 `paper-clip.webp`。移植时保留目录内的相对路径。
 
-## 移植方法
+## 引用和加载
 
-1. 把整个解压目录放进你的项目（或只取你需要的卡片 + 它引用的文件，见下）。
-2. 整页引用：直接 iframe `<iframe src="project-card-award.html">`；
-   或组件式移植：把该 HTML 的 `<style>`、`<article class="card">`、`<script src="ink-drop.js">`
-   三段拷进你的页面，并保证底板/素材路径可达。
-3. 各卡片引用清单（其它文件可按需删减）：
-   - 01 xi：card-board-top/mid/bottom.png、card-board-v5.png、card-xi-scene.png、
-     card-xi-assets/（cover、qrcode、photo-01~06）、paper-clip.png、ink-drop.js
-   - 02 intern：card-board-blue-top/mid/bottom.webp、
-     card-intern-assets/（internship-cert.png、internship-cert-thumb.jpg、kpmg-office.webp）、
-     paper-clip.png、ink-drop.js
-   - 03 award：card-board-doodle-top/mid/bottom.webp、
-     card-award-assets/（tune-tea-poster、product-01~03、deck-p1~p6）、
-     paper-clip.png、ink-drop.js
+- 从上级目录单独嵌入卡片时，可用 `<iframe src="project-cards/project-card-award.html" title="调弦茶"></iframe>`。
+- 上级 `index.html` 中的 `loadCard` 按需加载卡片。背后的卡片先用 `back-*.webp` 显示纸边。翻过的卡片会保留在页面中，便于再次查看。
+- 01 使用 `card-board-v5.webp`，窄屏改用 `card-board-top.webp`、`card-board-mid.webp` 和 `card-board-bottom.webp`。角落插画为 `card-xi-scene.webp`，附件在 `card-xi-assets/`。
+- 02 使用 `card-board-blue-*.webp` 和 `card-intern-assets/`。点开实习证明才加载原图。
+- 03 使用 `card-board-doodle-*.webp` 和 `card-award-assets/`。方案封面为 `deck-thumb.webp`，查看时按页读取 `deck-p1.webp` 至 `deck-p6.webp`。
 
 ## 常用定制点
 
-- 卡片序号芯片：`<span class="chip-no">01</span>`（只写当前序号，不含总数，便于追加卡片）
-- 页面底色：`:root` 的 `--paper`（当前 #FFFFFF，卡片为透明浮出效果）
-- 素材查看器为**只看不下载**（无 download 入口）
+- 在各自的 HTML 中修改项目文字、序号和素材链接。在 `card-details.css` 中统一调整字号、留白和窄屏排版。
+- 01 的照片和建模文件支持下载，手册在新标签页打开。02 和 03 的素材在卡内预览。
+- 01 相册里的「查看原图」在卡片内打开。点击左右箭头切换照片，点关闭、虚化区域或按 Esc 返回相册。
+- 01 的相册使用 `photo-XX-thumb.webp` 缩略图。网站部署后直接下载原始 JPG。本地双击打开时，浏览器可能忽略本地文件链接的下载属性，首次打开相册时才读取 `photo-offline.js` 中的原图副本。替换照片后请同步更新缩略图和本地副本。

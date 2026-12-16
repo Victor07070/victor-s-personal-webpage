@@ -1,0 +1,301 @@
+/* 素水 · 纸面 */
+body {
+  background: #fcfbf5;
+}
+.paper-photo { opacity: .29; filter: grayscale(.55); }
+.vignette { opacity: .28; }
+.scene {
+  --waterline: 64%;
+  --fisher-width: min(44vw, 76vh);
+  --edge: 3.2%;
+  --float-x: 45%;
+  --bag-width: min(11vw, 17vh);
+  --ink: #242320;
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nav, .byline {
+  position: absolute;
+  top: clamp(18px, 4vh, 56px);
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font-family: var(--font-hand);
+}
+.byline {
+  left: 5.1%;
+  gap: .25em;
+  font-size: clamp(24px, 2.1vw, 36px);
+  transform: rotate(-2deg);
+  user-select: none;
+}
+.byline svg { width: 1.66em; }
+.nav {
+  right: 5.4%;
+  gap: clamp(24px, 3vw, 60px);
+  z-index: 85;
+  transition: opacity .25s;
+}
+.nav button {
+  position: relative;
+  font: 400 clamp(22px, 1.8vw, 30px)/1.1 var(--font-hand);
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  height: 44px;
+  opacity: .74;
+  transition: opacity .24s;
+}
+.nav button::after {
+  content: "";
+  position: absolute;
+  bottom: 4%;
+  left: -3%;
+  width: 105%;
+  height: 4px;
+  background: currentColor;
+  clip-path: polygon(0 59%, 12% 38%, 54% 7%, 81% 14%, 100% 34%, 98% 64%, 82% 58%, 60% 63%, 7% 98%);
+  transform: rotate(-3deg) scaleX(0);
+  transform-origin: left;
+  transition: transform .35s cubic-bezier(.22,.8,.29,1), opacity .3s;
+}
+.nav button:is(:hover, :focus-visible, .current, .lit) { opacity: 1; }
+.nav:has(.lit) .current:not(.lit)::after { opacity: .15; transform: scaleX(.55) rotate(-3deg); }
+.nav button:is(:hover, :focus-visible, .current, .lit)::after { transform: rotate(-3deg) scaleX(1); }
+body.modal-open .nav { opacity: 0; visibility: hidden; }
+body.page-mode .nav { top: 8px; }
+button:focus-visible { outline: 2px dotted currentColor; outline-offset: 4px; }
+
+/* 原笔迹两字的透明边距不同，按墨迹底线排版 */
+.title-block {
+  position: absolute;
+  top: 35%;
+  left: 10%;
+  transform: translateY(-50%);
+  --size: min(13vw, 21.6vh);
+}
+.cn-title {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--size) * .13);
+  height: var(--size);
+  position: relative;
+  width: max-content;
+  margin-bottom: calc(var(--size) * .17);
+}
+.glyph {
+  display: block;
+  width: auto;
+  height: 116%;
+  filter: grayscale(1) contrast(1.28);
+  transform-origin: 50% 92%;
+  cursor: pointer;
+  transition: filter .35s;
+  -webkit-user-drag: none;
+}
+.g2 { height: 113%; translate: 0 -1%; }
+@keyframes jelly {
+  0%, 100% { transform: scale3d(1,1,1); }
+  18% { transform: scale3d(1.16,.86,1); }
+  36% { transform: scale3d(.9,1.14,1); }
+  54% { transform: scale3d(1.08,.94,1); }
+  72% { transform: scale3d(.97,1.04,1); }
+  86% { transform: scale3d(1.02,.99,1); }
+}
+@keyframes boing {
+  0%, 100% { transform: scale3d(1,1,1); }
+  14% { transform: scale3d(1.34,.72,1); }
+  30% { transform: scale3d(.82,1.26,1); }
+  46% { transform: scale3d(1.2,.86,1); }
+  60% { transform: scale3d(.9,1.14,1); }
+  74% { transform: scale3d(1.1,.95,1); }
+  86% { transform: scale3d(.96,1.03,1); }
+}
+.glyph.jelly { animation: jelly .82s cubic-bezier(.28,.9,.4,1.05) both; }
+.glyph.boing { animation: boing .95s cubic-bezier(.3,1.1,.35,1) both; }
+.cn-title:hover .glyph {
+  filter: grayscale(1) contrast(1.28) drop-shadow(0 8px 10px rgba(40,36,28,.13));
+}
+.letter { display: inline-block; white-space: pre; transform-origin: 50% 75%; pointer-events: none; }
+.wording { white-space: nowrap; }
+.accessible-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.verse {
+  margin-left: calc(var(--size) * .09);
+  font: 400 clamp(11px, min(1vw, 1.65vh), 17px)/2 var(--font-en);
+  text-transform: uppercase;
+  letter-spacing: .205em;
+  color: #54524f;
+}
+.signature {
+  position: absolute;
+  right: 5.5%;
+  bottom: 4.8%;
+  font: 400 clamp(9px, .75vw, 12px)/1.5 var(--font-en);
+  color: #686761;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.water, #lake {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.water {
+  top: var(--waterline);
+  height: auto;
+  background: linear-gradient(180deg, rgba(121,140,136,.07), rgba(121,140,136,.17));
+  mask-image: linear-gradient(transparent, black 10px);
+}
+.hotspot {
+  position: absolute;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+#gull-spot {
+  transform: translate(-50%, -50%);
+  border-radius: 45%;
+  touch-action: manipulation;
+}
+#gull-spot.flying::before {
+  content: "";
+  position: absolute;
+  inset: -82% -16% 0;
+  border-radius: 45%;
+}
+#fisher-spot {
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: pinch-zoom;
+  width: var(--fisher-width);
+  aspect-ratio: 901 / 519;
+  top: var(--waterline);
+  right: var(--edge);
+  transform: translateY(-88%);
+  clip-path: polygon(0 17%, 49% 26%, 57% -12%, 84% -12%, 84% 60%, 100% 64%, 100% 83%, 59% 85%, 58% 100%, 46% 100%, 41% 64%, 49% 48%, 0 32%);
+}
+#fisher-img { display: block; width: 100%; }
+.scene.drawn #fisher-img { visibility: hidden; }
+#ripple-spot {
+  left: var(--float-x);
+  top: var(--waterline);
+  width: min(16vw, 25vh);
+  height: max(44px, 7vh);
+  transform: translate(-50%, -50%);
+}
+#pouch-spot {
+  width: var(--bag-width);
+  left: calc(var(--float-x) - 3vw);
+  top: calc(var(--waterline) + 8.5%);
+  transform: translateX(-50%);
+}
+.pouch {
+  width: 100%;
+  display: block;
+  transform-origin: 51% 3%;
+  overflow: visible;
+  color: #343632;
+}
+.cards { transition: transform .56s var(--ease-pop); transform-origin: center; }
+#pouch-spot.lit .cards { transform: translateY(-10px) rotate(-6deg); }
+/* 铅笔批注，文字先浮现，箭头再顺着笔画展开。 */
+.note {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  font: 400 clamp(17px, 1.5vw, 25px)/1 var(--font-hand);
+  pointer-events: none;
+  color: #49463f;
+  transform: translateY(4px) rotate(-5deg);
+  transition: transform .36s ease, opacity .2s;
+}
+.note svg {
+  position: absolute;
+  width: 2.25em;
+  top: 97%;
+  left: 48%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  transition: stroke-dashoffset .18s ease;
+}
+.portrait-note {
+  top: calc(var(--waterline) - var(--fisher-width)*.551);
+  right: calc(var(--edge) + var(--fisher-width)*.083);
+  rotate: 10deg;
+}
+.portrait-note svg { left: -.95em; }
+#pouch-spot .note { top: 24%; right: calc(100% + 1.3em); }
+#ripple-spot .note { bottom: calc(50% + 1.85em); right: calc(50% + 2.4em); }
+#fisher-spot:focus-visible { clip-path: none; }
+.hotspot.lit .note, .scene:has(#fisher-spot.lit) .portrait-note {
+  opacity: 1;
+  transform: translateY(0) rotate(-5deg);
+}
+.hotspot.lit .note svg, .scene:has(#fisher-spot.lit) .portrait-note svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .45s .08s ease-out;
+}
+@media(max-aspect-ratio: 6/5) {
+  .scene {
+    --waterline: 66%;
+    --fisher-width: 53vw;
+    --float-x: 37%;
+    --bag-width: min(15vw, 17vh);
+  }
+  .title-block { top: 31%; --size: 16vw; }
+}
+@media(max-width: 700px) and (orientation: portrait) {
+  .scene {
+    --waterline: 65%;
+    --fisher-width: min(69vw, 41vh);
+    --float-x: 25%;
+    --bag-width: min(23vw, 15.5vh);
+    --edge: 2%;
+  }
+  .nav { right: 6%; top: 2.2%; gap: 4vw; }
+  .nav button { font-size: clamp(17px, 5vw, 23px); }
+  .byline { top: 2.2%; left: 5%; font-size: 0; }
+  .byline svg { width: 10vw; }
+  .title-block { top: 28%; left: 9%; --size: min(25vw, 15vh); }
+  .verse { font-size: clamp(9px, 2.45vw, 12px); }
+  #ripple-spot { width: 28vw; }
+  #pouch-spot { left: 28%; }
+  #pouch-spot .note { left: calc(100% + 1.3em); right: auto; }
+  #pouch-spot .note svg { left: -.95em; transform: scaleX(-1); }
+  #ripple-spot .note { right: calc(50% + 1.6em); }
+  .signature { bottom: 4%; font-size: 8px; }
+  .signature::before { content: "Victor Ye"; display: block; font: 24px var(--font-hand); text-transform: none; text-align: right; letter-spacing: normal; }
+}
+@media(max-height: 520px) and (orientation: landscape) {
+  .nav, .byline { top: 1.8%; }
+  .nav { gap: 3vw; }
+  .nav button { font-size: 19px; }
+  .byline { font-size: 21px; }
+  .title-block { top: 36%; left: 8%; --size: 19vh; }
+  .verse { font-size: 9px; line-height: 1.7; }
+  .scene { --waterline: 65%; --fisher-width: 76vh; --float-x: 48%; --bag-width: 18vh; }
+  .signature { font-size: 8px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .nav button, .nav button::after, .note, .note svg, .cards { transition: none !important; }
+}

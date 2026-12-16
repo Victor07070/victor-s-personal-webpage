@@ -3,18 +3,16 @@
 <meta charset="UTF-8" data-page-node-id="sxpdx7yqlS7nUcrZSmVuFY">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="z0SVs0bgAxKQwfgLvvABeM">
 <title>Project Card 01 ·「晞」主题公益艺术展</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" data-page-node-id="aovlfg6mVAl3mIZ7SvTpvK">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Noto+Serif+SC:wght@500;600&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet" data-page-node-id="ZT24YtWSrWaFO03FTYGCov">
 <style>
 /* ============================================================
    Projects 卡片组件 · 01「晞」主题公益艺术展
    ------------------------------------------------------------
    视觉：硬纸板 + 稚拙简笔画（喜茶风）
-        · 底板 card-board-v5.png —— 浅奶咖硬纸板，圆角 + 圆润粗糙
+        · 底板 card-board-v5.webp —— 浅奶咖硬纸板，圆角 + 圆润粗糙
           的手裁边，内圈一道四边等距的手绘摇晃细墨线框（生图 + 抠透明）
-        · 左下角 card-xi-scene.png —— 浅色手绘补丁当“地”，
+        · 左下角 card-xi-scene.webp —— 浅色手绘补丁当“地”，
           上面坐着稚拙的简笔草水、小船、太阳与云
-        · 右上角 paper-clip.png —— 银质回形针
+        · 右上角 paper-clip.webp —— 银质回形针
 
    ★ 版式核心：卡内一切几何（留白 / 栏宽 / 间距 / 字号）都以卡片
      自身宽度为基准换算（cqw，见 .card-shell 的容器查询）。
@@ -32,8 +30,7 @@
    2. Materials 三个词条点击展开浮窗（图标 + 文件名，可下载）
    3. 左栏二维码 + 05 记录的「公众号」外链到项目推文
    4. 01 策划「策划方案」→ 计划书 PDF；02 资源「媒体」→ 抖音报道
-   5. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，
-      可拖拽弹射（纯代码，无静态图）
+
    ============================================================ */
 
 :root {
@@ -53,10 +50,10 @@
   --hover:      #EDE5D2;
   --block:      rgba(255, 253, 246, .58);   /* 贴在硬纸板上的浅色纸块 */
 
-  --serif-en:   "Cormorant Garamond", Georgia, serif;
-  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
-  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
-  --label:      "Inter", "Helvetica Neue", sans-serif;
+  --serif-en: Georgia, "Times New Roman", serif;
+  --serif-cn: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --label: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
 
   /* —— 统一动效 —— */
   --ease-out:   cubic-bezier(.22, .61, .36, 1);
@@ -88,8 +85,7 @@ body {
 
 /* ============ 卡片：硬纸板 ============
    底板是生图的一张真实硬纸板（圆角 + 圆润粗糙的手裁边 + 内圈手绘细线框），
-   已抠成透明 PNG，用 <img class="board"> 铺满卡片盒；drop-shadow 沿透明轮廓走，
-   所以粗糙的毛边自己带投影，立体感来自像素本身。 */
+   桌面与手机按视口宽度分别选用整张或切片底板。 */
 .card {
   position: relative;
   display: grid;
@@ -111,19 +107,12 @@ body {
   min-height: 66.17cqw;
   isolation: isolate;
 }
-.board {
+.card::before {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%; height: 100%;
-  object-fit: fill;
-  z-index: 0;
   pointer-events: none;
-  user-select: none;
-  filter:
-    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
-       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
-    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
-    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+  background: url("card-board-v5.webp") center/100% 100% no-repeat;
 }
 
 /* —— 左下角：浅色手绘补丁 + 稚拙简笔画 —— */
@@ -156,32 +145,6 @@ body {
   user-select: none;
 }
 
-/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
-.fx-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 4;
-}
-.ink-grab {
-  position: absolute;
-  left: 0; top: 0;
-  width: 4.5cqw; height: 4.5cqw;
-  margin: -2.25cqw 0 0 -2.25cqw;
-  border-radius: 50%;
-  z-index: 7;
-  touch-action: none;
-  cursor: grab;
-  -webkit-tap-highlight-color: transparent;
-}
-.ink-grab.grabbing { cursor: grabbing; }
-.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
-.ink-anchor[data-place="edge"] {
-  position: absolute; top: 50%; left: 0;
-  width: 1px; height: 1em; margin-top: -.5em;
-  pointer-events: none;
-}
 
 /* ============ 左栏：封面 + 二维码 ============ */
 .card-left {
@@ -471,6 +434,31 @@ body {
   transition: background .2s ease;
 }
 .file-item:hover { background: var(--hover); }
+.photo-item { display:grid; justify-items:center; min-width:0; }
+.photo-item .file-item { width:100%; }
+.photo-item .name { color:var(--water-deep); }
+.original { background:none; border:0; cursor:pointer; font:inherit; font-size:12px; color:var(--ink-mid); padding:5px 10px; }
+.original:hover { color:var(--water-deep); }
+#photoView {
+  position:fixed; inset:0; margin:auto; padding:9px 9px 5px;
+  width:fit-content; max-width:94vw; max-height:94vh;
+  border:1px solid var(--rule); border-radius:12px;
+  color:var(--ink); background:var(--panel);
+  box-shadow:0 15px 48px #201b1638;
+}
+#photoView::backdrop { background:rgba(35,31,26,.20); backdrop-filter:blur(7px); }
+html:has(#photoView[open]) .modal-mask { background:transparent; backdrop-filter:none; }
+#photoView[open] { animation:show-photo .19s ease-out; }
+@keyframes show-photo { from {opacity:0;transform:translateY(5px) scale(.98)} }
+@media(prefers-reduced-motion:reduce){ #photoView[open]{animation:none} }
+#photoView img { display:block; width:auto; height:auto; max-width:min(84vw,740px); max-height:calc(88vh - 70px); border-radius:6px; }
+.photo-controls { display:flex; align-items:center; gap:4px; padding-top:4px; }
+.photo-controls button { background:none; border:0; border-radius:8px; cursor:pointer; color:inherit; font:21px/1 sans-serif; width:38px; height:38px; }
+.photo-controls button:hover { background:var(--hover); }
+#photoNumber { font:13px var(--label); color:var(--ink-mid); text-align:center; min-width:48px; }
+#photoClose { margin-left:auto; font-size:18px; }
+html:has(#photoView[open]) {overflow:hidden}
+.explorer-body { overscroll-behavior:contain; }
 .file-item .thumb {
   width: 92px; height: 68px;
   border-radius: 6px;
@@ -516,27 +504,28 @@ body {
     row-gap: 20px;
     padding: 4.5cqw 10.33cqw 10.33cqw 5cqw;
     border-radius: 4cqw;      /* ≈ 底板外圆角，避免兜底色在角上露出方角 */
-    background: #F8F3E5;      /* 兜底色：图片未到之前也不露底 */
   }
   /* 卡纸 = 同一张底板的三片拼接（上带 / 中段 / 下带） */
   .card::before {
     content: "";
     position: absolute; inset: 0;
     background-image:
-      url("card-board-top.png"),
-      url("card-board-bottom.png"),
-      url("card-board-mid.png");
-    background-position: top center, bottom center, center center;
-    background-size: 100% auto, 100% auto, 100% 100%;
+      url("card-board-top.webp"),
+      url("card-board-bottom.webp");
+    background-position: top center, bottom center;
+    background-size: 100% auto;
     background-repeat: no-repeat;
-    filter:
-      drop-shadow(0 1px 1px rgba(74, 58, 36, .16))
-      drop-shadow(0 18px 26px rgba(62, 47, 28, .18));
+
     pointer-events: none;
     z-index: 0;
   }
-  .board { display: none; }
 
+  .card::after {
+    content: "";
+    top: calc(7.6cqw - 1px);
+    bottom: calc(11.4cqw - 1px);
+    background-image: url("card-board-mid.webp");
+  }
   /* 场景小图排到内容末尾（呼应桌面端「左下角」的位置感） */
   .card-left  { order: 1; max-width: 100%; gap: 14px; }
   .card-right { order: 2; gap: 12px; }
@@ -590,8 +579,6 @@ body {
   .mat-chip .c { font-size: 10.5px; padding-left: 24px; }
   .mat-chip .x { right: 12px; }
 
-  /* —— 墨珠：手指热区放大到 44px —— */
-  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 }
 
 /* 手机宽度：浮窗文件网格改两列，避免缩略图挤压溢出 */
@@ -603,25 +590,22 @@ body {
   * { transition-duration: .01ms !important; }
 }
 </style>
+<link rel="stylesheet" href="card-details.css">
 <style id="__dm_no_drag_style__">* { -webkit-user-drag: none !important; }</style><style id="__dm_bindable_badge_style__">[data-sp-bindable="database"]{outline:1px dashed #0088ff;outline-offset:2px;border-radius:4px;}[data-sp-bindable="database"] *{pointer-events:none !important;transition:none !important;animation:none !important;}[data-sp-bindable="database"]{transition:none !important;animation:none !important;}</style></head>
 <body data-page-node-id="gA2bSwsfj3h8dpALLprgv1" style="">
 
 <div class="card-shell" data-page-node-id="bgdyMwOOKp4vG3hmXu4rh1">
 <article class="card" id="card01" data-page-node-id="6PvNxa5OvmptHLoe8jxlOO">
   <!-- 硬纸板底板（生图 → 抠透明）：圆角 + 圆润粗糙手裁边 + 手绘细线框 -->
-  <img class="board" src="card-board-v5.png" alt="" data-page-node-id="2IhsUkx61iWyX9dZ5mrE1F">
   <!-- 左下角：浅色手绘补丁 + 稚拙简笔画 -->
-  <img class="scene" src="card-xi-scene.png" alt="" data-page-node-id="3J7CPcCEgK0QnAfPpEdRXD">
+  <img class="scene" decoding="async" src="card-xi-scene.webp" alt="" data-page-node-id="3J7CPcCEgK0QnAfPpEdRXD">
   <!-- 右上角回形针 -->
-  <img class="paper-clip" src="paper-clip.png" alt="" data-page-node-id="WwCRuQRYH4hYMnQVeHzaA0">
-  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
-  <canvas class="fx-layer" data-page-node-id="fmMXdYEUEKDPDKHagtIbTU" width="954" height="2718"></canvas>
-  <div class="ink-grab" aria-hidden="true" data-page-node-id="aeXQVEcCqxvlZEMYeTW0ok" style="transform: translate3d(397.75px, 438.191px, 0px);"></div>
+  <img class="paper-clip" src="paper-clip.webp" alt="" data-page-node-id="WwCRuQRYH4hYMnQVeHzaA0">
 
   <!-- ===== 左栏 ===== -->
   <div class="card-left" data-page-node-id="Mw6w8Hp5aEVr2XREq8NpxF">
     <div class="cover-wrap" data-page-node-id="HGUBQFm8YZ5r9SRxSz6UmO">
-      <img class="cover" src="card-xi-assets/cover.jpg" alt="「晞」主题公益艺术展 现场" data-page-node-id="3lNEkyW1jrbovepJ2Godpp">
+      <img class="cover" src="card-xi-assets/cover.webp" alt="「晞」主题公益艺术展 现场" data-page-node-id="3lNEkyW1jrbovepJ2Godpp">
       <span class="tape" data-page-node-id="KJ5iAuXMLJ97PyI9sMVntI"></span>
     </div>
     <a class="doc-link" href="https://mp.weixin.qq.com/s/J6WGqG9aa8GIL3oWYV55CA" target="_blank" rel="noopener" data-page-node-id="zq4VYKD2P1iyh7AnDzgftJ">
@@ -637,18 +621,18 @@ body {
   <div class="card-right" data-page-node-id="LM6JR9jBneuuMQ4IMCTmib">
     <div class="head-row" data-page-node-id="behrxDiHMFQztVHwr3bDBE">
       <span class="chip-no" data-page-node-id="ZsVmGq9o8TJr7AQIovY3il">01</span>
-      <span class="kicker" data-page-node-id="upWiZbe0hUVKFzAHCtjhC3" style="font-size: 16px;">Project Practice · 项目实践</span>
+      <span class="kicker" data-page-node-id="upWiZbe0hUVKFzAHCtjhC3">Project Practice · 项目实践</span>
     </div>
-    <h2 class="title" data-page-node-id="YOnHcDWz1e2a6WD8IyNIx1"><span class="ttl" data-page-node-id="lmPx2DUKchFj9cfkL7Oniq">「晞」主题公益艺术展</span><span class="ink-anchor" data-place="edge" aria-hidden="true" data-page-node-id="49NmX7wy79YELVzHE8LSLb" style="left: 370px;"></span></h2>
-    <div class="subtitle" data-page-node-id="FDVasMV5hkHNBPzbxP9x0O" style="font-size: 16px;">项目总负责人</div>
+    <h2 class="title" data-page-node-id="YOnHcDWz1e2a6WD8IyNIx1"><span class="ttl" data-page-node-id="lmPx2DUKchFj9cfkL7Oniq">「晞」主题公益艺术展</span></h2>
+    <div class="subtitle" data-page-node-id="FDVasMV5hkHNBPzbxP9x0O">项目总负责人</div>
 
     <div class="meta" data-page-node-id="wEnl5tESVJ6EY9Rm9NtExR">
       <div class="meta-row" data-page-node-id="AtLHSIqVz7EmvhniSBNqxM">
-        <span class="k" data-page-node-id="CwDkvnbaLCjAJlQAWeqN9s" style="font-size: 12px;">Location</span>
+        <span class="k" data-page-node-id="CwDkvnbaLCjAJlQAWeqN9s">Location</span>
         <span class="v" data-page-node-id="2PzPs50ldkj0iWsmZyxr8T">陕西西安 · 龙首印象城 / 陕西咸阳 · 东周儿童村</span>
       </div>
       <div class="meta-row" data-page-node-id="d5N6UXT8ihRqJ9dyDDMBsO">
-        <span class="k" data-page-node-id="Px3IMHHxSgEGROUG8tbref" style="font-size: 12px;">Time</span>
+        <span class="k" data-page-node-id="Px3IMHHxSgEGROUG8tbref">Time</span>
         <span class="v" data-page-node-id="muIe7kblJJmVT5U6joAEZQ">2025.07 — 2025.08</span>
       </div>
     </div>
@@ -657,7 +641,7 @@ body {
       灵感来源<a class="wiki-pill" href="https://baike.baidu.com/item/%E8%8E%AB%E5%A4%B1%E8%8E%AB%E5%BF%98/62262664" target="_blank" rel="noopener" data-page-node-id="SoGQzKTx0vzW7o3bUYNln9">石黑一雄《莫失莫忘》<span class="arr" data-page-node-id="XQcYsNUL1WAW5WUZa7O04Z">↗</span></a>。最开始只是想做一个不一样的社会实践。我们自主对接了陕西咸阳东周儿童村，进行了为期四天的支教与陪伴。我们将孩子们在课程中创作的原创作品带回城市，并以此策划「晞」主题公益艺术展。我作为项目总负责人，独立推进前期调研、课程设计、资源筹措、展览策划与现场执行，完成从儿童村到城市展场的一次完整实践。
     </p>
 
-    <div class="sec-label" data-page-node-id="Gw66idjHXk9cnC7hqk4Ets" style="font-size: 14px;">/ What I did</div>
+    <div class="sec-label" data-page-node-id="Gw66idjHXk9cnC7hqk4Ets">/ What I did</div>
     <div class="did-list" data-page-node-id="o0tVAxeTAkxnGrp3CxzTZT">
       <div class="did" data-page-node-id="KHD4xDarlR5JvTewnretS8"><span class="no" data-page-node-id="KgGkTXM4vDx9U0cKFeG7Em">01</span><span class="t" data-page-node-id="fBrEMh4JOKTFR2A13Crvcn">策划</span><span class="d" data-page-node-id="WBVHZGKE4dbFdjuMqXHxNI">展览主题 · <a class="doc-mini-link" href="card-xi-assets/plan.pdf" target="_blank" rel="noopener" data-page-node-id="ObpSTxKKTPmQ0H05k8y0QG">策划方案<span class="arr" data-page-node-id="afO1lDMvqVers1cH27pvBR">↗</span></a> · 内容设计</span></div>
       <div class="did" data-page-node-id="6YQAmMI4QAU2cSXjerFrrJ"><span class="no" data-page-node-id="ho1JQoHoMDNGuMk4bOQFv9">02</span><span class="t" data-page-node-id="36CfOD6WkDRB8EEEkWfuN0">资源</span><span class="d" data-page-node-id="pu5wMHqDPonA01DEFTjA7I">儿童村 · 赞助方 · 场地 · <a class="doc-mini-link" href="https://v.douyin.com/BzYodYWQqP4/" target="_blank" rel="noopener" data-page-node-id="9OCP7JMAoXZEIhwUUKmGhC">媒体<span class="arr" data-page-node-id="HfYtpnHTwmzy6yKKBtEAVS">↗</span></a></span></div>
@@ -666,14 +650,14 @@ body {
       <div class="did" data-page-node-id="8dnFakrWlPKXXz67BgvIgf"><span class="no" data-page-node-id="KMzTzA5tDPuzGUyTJrlA99">05</span><span class="t" data-page-node-id="QiCzK3rFEG8oCS4MFOnUWT">记录</span><span class="d" data-page-node-id="2JvkmUykcO8pIFrBzJzCEJ"><a class="doc-mini-link" href="https://mp.weixin.qq.com/s/J6WGqG9aa8GIL3oWYV55CA" target="_blank" rel="noopener" data-page-node-id="H3T3nFgFDJehp3i3MyYNEE">公众号<span class="arr" data-page-node-id="lcxxEiiGmhHqq1SPwEFvRd">↗</span></a> · 项目资料</span></div>
     </div>
 
-    <div class="sec-label" data-page-node-id="KCLel4hNmmsGtAm6rUAMjW" style="font-size: 14px;">/ Role</div>
+    <div class="sec-label" data-page-node-id="KCLel4hNmmsGtAm6rUAMjW">/ Role</div>
     <div class="role-row" data-page-node-id="t4lDLMCwpjPe4zxE8qIXEu">
       <span class="role-tag" data-page-node-id="Ldj748KIql7FSQ1XQWqLoM">Project Lead</span>
       <span class="role-tag" data-page-node-id="t6IC4sqpMZ3Wek7X4bY0SD">Creative Planning</span>
       <span class="role-tag" data-page-node-id="tQzZE0zPoNQ3tEDc8AUPuc">Project Operations</span>
     </div>
 
-    <div class="sec-label" data-page-node-id="zjJsrAOvTURaqZUBTeGGFt" style="font-size: 14px;">/ Materials</div>
+    <div class="sec-label" data-page-node-id="zjJsrAOvTURaqZUBTeGGFt">/ Materials</div>
     <div class="mat-row" data-page-node-id="HF8Q8zz0eRKuv4BEEVuvFu">
       <button class="mat-chip" data-folder="photos" data-page-node-id="cISgeHQgPUfohbOQvp7Ax2">
         <span class="row1" data-page-node-id="iUI1AOAljDJdT0G5W8JmUy">
@@ -718,6 +702,15 @@ body {
   </div>
 </div>
 
+<dialog id="photoView" aria-label="展览照片原图">
+  <img id="photoFull" alt="">
+  <div class="photo-controls">
+    <button type="button" id="photoPrev" aria-label="上一张照片">‹</button>
+    <span id="photoNumber" aria-live="polite"></span>
+    <button type="button" id="photoNext" aria-label="下一张照片">›</button>
+    <button type="button" id="photoClose" aria-label="关闭原图">×</button>
+  </div>
+</dialog>
 <script>
 /* ============================================================
    文件清单：换路径 / 增删文件只改这里
@@ -774,16 +767,62 @@ const exT    = document.getElementById("exTitle");
 const exC    = document.getElementById("exCount");
 const exB    = document.getElementById("exBody");
 const exP    = document.getElementById("exPath");
+const hint = mask.querySelector('.explorer-foot span');
+
+// file:// 下原图链接会让部分浏览器忽略 download，转而替换 iframe。
+// 仅在本地首次打开相册时载入原始 JPEG 字节，生成属于本卡片的下载地址。
+const localPhotos = new Map();
+let albumScript;
+function registerLocalPhoto(name, base64) {
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  localPhotos.set(name, URL.createObjectURL(new Blob([bytes], {type:'image/jpeg'})));
+}
+function bindLocalPhotos() {
+  if (!exB.querySelector('.photo-item')) return;
+  for (const link of exB.querySelectorAll('[data-photo]')) {
+    const url = localPhotos.get(link.dataset.photo);
+    if (url) link.href = url;
+  }
+  hint.textContent = '点击缩略图下载原图';
+}
+function preparePhotos() {
+  if (location.protocol !== 'file:') return;
+  if (localPhotos.size) return bindLocalPhotos();
+  hint.textContent = '正在准备原图…';
+  if (albumScript) return;
+  albumScript = document.createElement('script');
+  albumScript.src = 'card-xi-assets/photo-offline.js';
+  albumScript.onload = bindLocalPhotos;
+  albumScript.onerror = () => {
+    albumScript.remove();
+    albumScript = null;
+    if (exB.querySelector('.photo-item')) hint.textContent = '请点「查看原图」另存图片';
+  };
+  document.head.appendChild(albumScript);
+}
 
 function openFolder(key) {
   const f = FOLDERS[key];
   exT.textContent = f.title;
   exC.textContent = f.files.length + " 个文件";
-  exP.textContent = f.path;
+  exP.textContent = key === 'photos' ? '' : f.path;
+  hint.textContent = key === 'photos' ? '点击缩略图下载原图' : key === 'manual' ? '在新标签页查看' : '点击文件即可下载';
   exB.innerHTML = f.files.map(file => {
-    const media = file.type === "image"
-      ? `<img class="thumb" src="${file.src}" alt="${file.name}">`
-      : iconFor(file.type);
+    if (file.type === "image") {
+      const name = file.src.split('/').pop();
+      const thumb = file.src.replace('.jpg', '-thumb.webp');
+      const href = location.protocol === 'file:' ? '' : `href="${file.src}"`;
+      return `<div class="photo-item">
+        <a class="file-item" data-photo="${name}" ${href} download="${name}" target="_blank" rel="noopener">
+          <img class="thumb" src="${thumb}" alt="">
+          <span class="name">↓ 下载 ${file.name}</span>
+        </a>
+        <button class="original" type="button" data-src="${file.src}" aria-haspopup="dialog" aria-label="查看原图 ${file.name}">查看原图</button>
+      </div>`;
+    }
+    const media = iconFor(file.type);
     /* PDF 用新标签页打开（在 iframe 里内嵌会顶掉卡片、关不掉），其余文件直接下载 */
     const attrs = file.type === "pdf"
       ? `target="_blank" rel="noopener"`
@@ -791,6 +830,8 @@ function openFolder(key) {
     return `<a class="file-item" href="${file.src}" ${attrs}>
       ${media}<span class="name" title="${file.name}">${file.name}</span></a>`;
   }).join("");
+  exB.scrollTop = 0;
+  if (key === 'photos') preparePhotos();
   mask.classList.add("open");
 }
 function closeFolder() { mask.classList.remove("open"); }
@@ -799,10 +840,36 @@ document.querySelectorAll(".mat-chip").forEach(btn =>
   btn.addEventListener("click", () => openFolder(btn.dataset.folder)));
 document.getElementById("exClose").addEventListener("click", closeFolder);
 mask.addEventListener("click", e => { if (e.target === mask) closeFolder(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeFolder(); });
+const viewer = document.getElementById('photoView');
+const full = document.getElementById('photoFull');
+const photos = FOLDERS.photos.files;
+let photoIndex = 0;
+function showPhoto(i) {
+  photoIndex = (i + photos.length) % photos.length;
+  const photo = photos[photoIndex];
+  full.alt = '展览现场 ' + photo.name;
+  full.src = photo.src;
+  document.getElementById('photoNumber').textContent = (photoIndex + 1) + ' / ' + photos.length;
+  if (!viewer.open) viewer.showModal();
+}
+exB.addEventListener('click', e => {
+  const button = e.target.closest('.original');
+  if (button) showPhoto(photos.findIndex(p => p.src === button.dataset.src));
+});
+document.getElementById('photoPrev').onclick = () => showPhoto(photoIndex - 1);
+document.getElementById('photoNext').onclick = () => showPhoto(photoIndex + 1);
+document.getElementById('photoClose').onclick = () => viewer.close();
+viewer.addEventListener('click', e => {
+  if (e.target === viewer) viewer.close();
+});
+document.addEventListener('keydown', e => {
+  if (viewer.open) {
+    if (e.key === 'ArrowLeft') showPhoto(photoIndex - 1);
+    if (e.key === 'ArrowRight') showPhoto(photoIndex + 1);
+  } else if (e.key === 'Escape') closeFolder();
+});
 </script>
 
-<script src="ink-drop.js"></script>
 
 
 

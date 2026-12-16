@@ -3,15 +3,13 @@
 <meta charset="UTF-8" data-page-node-id="OF4nvxtnoUWI4wd4bxrZD2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="bhDjAiCNbGGdEMTfGQDjsf">
 <title>Project Card 02 · 毕马威华振会计师事务所 审计实习</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" data-page-node-id="Z0XWncQUPvV3MJSai5EKiM">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Noto+Serif+SC:wght@500;600&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet" data-page-node-id="DdsVaTnBspwG2OOdFCz0XA">
 <style>
 /* ============================================================
    Projects 卡片组件 · 02 毕马威华振会计师事务所（审计实习）
    ------------------------------------------------------------
    与卡片 01 共用同一套字体 / 字号 / 颜色变量与版式比例，
    只把「卡面材质」换成：浅蓝色毛毡纸板（生图 → 抠透明）
-        · 底板 card-board-blue.png —— 浅蓝毛毡，圆角 + 软毛边 +
+        · 底板 card-board-blue-*.webp —— 浅蓝毛毡，圆角 + 软毛边 +
           内圈一道手绘摇晃细墨线框
 
    ★ 版式核心：卡内一切几何都以卡片自身宽度为基准换算（cqw），
@@ -31,7 +29,7 @@
    交互点：
    1. 卡片底部 Attachment 芯片 → 打开浮窗查看原件
       （置顶图只作画面，不再重复挂「查看原件」入口）
-   2. 墨珠：标题右侧一颗实时绘制的正圆墨珠，呼吸浮动，可拖拽弹射
+
    ============================================================ */
 
 :root {
@@ -51,10 +49,10 @@
   --hover:      #EDE5D2;
   --block:      rgba(255, 253, 246, .58);
 
-  --serif-en:   "Cormorant Garamond", Georgia, serif;
-  --serif-cn:   "Noto Serif SC", "Songti SC", serif;
-  --sans:       "Noto Sans SC", "PingFang SC", sans-serif;
-  --label:      "Inter", "Helvetica Neue", sans-serif;
+  --serif-en: Georgia, "Times New Roman", serif;
+  --serif-cn: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --label: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -111,20 +109,21 @@ body {
   position: absolute; inset: 0;
   background-image:
     url("card-board-blue-top.webp"),
-    url("card-board-blue-bottom.webp"),
-    url("card-board-blue-mid.webp");
-  background-position: top center, bottom center, center center;
-  background-size: 100% auto, 100% auto, 100% auto;
-  background-repeat: no-repeat, no-repeat, repeat-y;
-  filter:
-    /* 浮在白底上的卡片：主光影要"轻"——大半径虚化 + 低不透明度，
-       沿底板轮廓走（PNG/WebP 边缘已硬剪，无晕染），避免"粘底"厚重感 */
-    drop-shadow(0 1px 1px rgba(74, 58, 36, .08))
-    drop-shadow(0 14px 22px rgba(62, 47, 28, .10));
+    url("card-board-blue-bottom.webp");
+  background-position: top center, bottom center;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+
   pointer-events: none;
   z-index: 0;
 }
 
+.card::after {
+  content: "";
+  top: calc(11.11cqw - 1px);
+  bottom: calc(11.67cqw - 1px);
+  background-image: url("card-board-blue-mid.webp");
+}
 /* —— 右上角回形针 —— */
 .paper-clip {
   position: absolute;
@@ -140,32 +139,6 @@ body {
   user-select: none;
 }
 
-/* —— 特效层：墨珠 / 光晕 / 涟漪（全部实时绘制） —— */
-.fx-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 4;
-}
-.ink-grab {
-  position: absolute;
-  left: 0; top: 0;
-  width: 4.5cqw; height: 4.5cqw;
-  margin: -2.25cqw 0 0 -2.25cqw;
-  border-radius: 50%;
-  z-index: 7;
-  touch-action: none;
-  cursor: grab;
-  -webkit-tap-highlight-color: transparent;
-}
-.ink-grab.grabbing { cursor: grabbing; }
-.ink-anchor { display: inline-block; width: 3.7cqw; height: 1em; vertical-align: -2px; }
-.ink-anchor[data-place="edge"], .ink-anchor[data-place="frame"] {
-  position: absolute; top: 50%; left: 0;
-  width: 1px; height: 1em; margin-top: -.5em;
-  pointer-events: none;
-}
 /* 语义单元不拆行（「（特殊普通合伙）」这类括号内容不从中断开） */
 .nb { white-space: nowrap; }
 
@@ -440,8 +413,6 @@ body {
   .att-chip .c { font-size: 10.5px; padding-left: 26px; }
   .att-chip .x { right: 12px; }
 
-  /* —— 墨珠：手指热区放大到 44px —— */
-  .ink-grab { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 
   /* —— 浮窗 —— */
   .viewer { width: calc(100vw - 28px); max-height: 88vh; }
@@ -453,16 +424,14 @@ body {
   * { transition-duration: .01ms !important; }
 }
 </style>
+<link rel="stylesheet" href="card-details.css">
 <style id="__dm_no_drag_style__">* { -webkit-user-drag: none !important; }</style><style id="__dm_bindable_badge_style__">[data-sp-bindable="database"]{outline:1px dashed #0088ff;outline-offset:2px;border-radius:4px;}[data-sp-bindable="database"] *{pointer-events:none !important;transition:none !important;animation:none !important;}[data-sp-bindable="database"]{transition:none !important;animation:none !important;}</style></head>
 <body data-page-node-id="lLCSgnqLLHJk1nKGqRvcLU" style="">
 
 <div class="card-shell" data-page-node-id="4a2FFgoVlCvSjycKedxGY8">
 <article class="card" id="card02" data-page-node-id="caGaaOBVaKFnu7Z591Jfvn">
   <!-- 右上角回形针 -->
-  <img class="paper-clip" src="paper-clip.png" alt="" data-page-node-id="k9ZZBWXtcxmwqzSRYEGc0Z">
-  <!-- 特效层：墨珠 / 光晕 / 涟漪 全部由代码实时绘制 -->
-  <canvas class="fx-layer" data-page-node-id="zLrHQuDqUcqjrF9ngzf74u" width="665" height="1763"></canvas>
-  <div class="ink-grab" aria-hidden="true" data-page-node-id="CqmzkzdjeA36lo2fhz1XaH" style="transform: translate3d(305.946px, 342.344px, 0px);"></div>
+  <img class="paper-clip" src="paper-clip.webp" alt="" data-page-node-id="k9ZZBWXtcxmwqzSRYEGc0Z">
 
   <!-- ===== 左栏：置顶图（办公室实拍） ===== -->
   <div class="card-left" data-page-node-id="GGLusNeG4dpeeMSl9Pz4F6">
@@ -478,8 +447,8 @@ body {
       <span class="chip-no" data-page-node-id="U5jbwJmrKkwteEvivt9PnC">02</span>
       <span class="kicker" data-page-node-id="ds3qZmndDt9SmnAj7Ai3f9">Internship · 实习经历</span>
     </div>
-    <h2 class="title" data-page-node-id="vcVNkmmzhfEz2IHBQBQsiC"><span class="ttl" data-page-node-id="xUEupomaPpf2jaKBkM3bIG">毕马威华振会计师事务所<span class="nb" data-page-node-id="rfK2IYhH4HSoEgpDSgTDXw">（特殊普通合伙）</span>天津分所</span><span class="ink-anchor" data-place="frame" aria-hidden="true" data-page-node-id="gD8cmndGGGTGYgYBAI65bt" style="left: 257px;"></span></h2>
-    <div class="subtitle" data-page-node-id="MfmpwGA238J9dOwINO90Ai" style="font-size: 14px; color: rgb(64, 64, 64); font-weight: 700;">FS组 · 审计实习</div>
+    <h2 class="title" data-page-node-id="vcVNkmmzhfEz2IHBQBQsiC"><span class="ttl" data-page-node-id="xUEupomaPpf2jaKBkM3bIG">毕马威华振会计师事务所<span class="nb" data-page-node-id="rfK2IYhH4HSoEgpDSgTDXw">（特殊普通合伙）</span>天津分所</span></h2>
+    <div class="subtitle" data-page-node-id="MfmpwGA238J9dOwINO90Ai">FS组 · 审计实习</div>
 
     <div class="meta" data-page-node-id="2yAYOcde4R41lqSidiAquu">
       <div class="meta-row" data-page-node-id="Gj0409jYwdpOsXTYCTFJ0o">
@@ -502,7 +471,7 @@ body {
     <div class="att-row" data-page-node-id="NkE4vQxVZE7hxpe48Beusl">
       <button class="att-chip" data-open="cert" type="button" data-page-node-id="ATCBIOrHIrv6DzLpzhxgam">
         <span class="row1" data-page-node-id="L4DyCdefdT8ns9cB9PGLn5">
-          <img class="mini" src="card-intern-assets/internship-cert-thumb.jpg" alt="" data-page-node-id="or826Lh15V48mbG2Rqj430">
+          <img class="mini" src="card-intern-assets/internship-cert-thumb.webp" alt="" data-page-node-id="or826Lh15V48mbG2Rqj430">
           <span class="n" data-page-node-id="NveoMdla8NL7lA4SftYwI9">Internship Certificate · 实习证明</span>
         </span>
         <span class="c" data-page-node-id="naHtiVIWIBwAZkvIINdXc9">PNG 文件</span>
@@ -522,7 +491,7 @@ body {
       <button class="viewer-close" id="vwClose" aria-label="关闭" data-page-node-id="ooG2MngjjwUdJ23HiQGaV6">✕</button>
     </div>
     <div class="viewer-body" data-page-node-id="aysZhDaBeqb5BZ2uzBwRU2">
-      <img src="card-intern-assets/internship-cert.png" alt="毕马威华振会计师事务所 实习证明" data-page-node-id="ljNUPAaEd77Htp8zXZZgI7">
+      <img data-src="card-intern-assets/internship-cert.png" alt="毕马威华振会计师事务所 实习证明" data-page-node-id="ljNUPAaEd77Htp8zXZZgI7">
     </div>
   </div>
 </div>
@@ -531,7 +500,11 @@ body {
 const mask   = document.getElementById("modalMask");
 const vwClose = document.getElementById("vwClose");
 
-function openCert() { mask.classList.add("open"); }
+function openCert() {
+  const fullImage = mask.querySelector(".viewer-body img");
+  if (!fullImage.hasAttribute("src")) fullImage.src = fullImage.dataset.src;
+  mask.classList.add("open");
+}
 function closeCert() { mask.classList.remove("open"); }
 
 document.querySelectorAll("[data-open='cert']").forEach(el =>
@@ -541,7 +514,6 @@ mask.addEventListener("click", e => { if (e.target === mask) closeCert(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCert(); });
 </script>
 
-<script src="ink-drop.js"></script>
 
 
 </body></html>

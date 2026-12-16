@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-node-id="cfsE50pzfdQL3pOdG1XFtb" data-dm-ref="1"><head data-page-node-id="LeVkRMlfqGiXoMXxBwYwVu">
-<meta charset="UTF-8" data-page-node-id="196FPpdW9ClQ5ElC1BIMUW">
-<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="AGeG2v0DyalpEl2ne8WOjq"><title data-page-node-id="aF1ZBczyTAtmEaGvZndUd0" data-pnid-children="C9bftebqp3b4hSgzvhVRje" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important">素水徐徐 — Victor Ye</title>
-<title>素水徐徐 — Victor Ye</title>
-<link rel="stylesheet" href="fonts/wenkai-face.css" data-page-node-id="GLC3nyjwawA48TpwfKMtD2">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素水 — Victor Ye</title>
+<link rel="stylesheet" href="fonts/wenkai-face.css">
 <style>
 /* ===== 本地字体（font-display: swap，首屏不空白） ===== */
 @font-face{
@@ -64,358 +65,13 @@ body.no-anim *{animation-play-state:paused !important}
   background:radial-gradient(ellipse 120% 90% at 50% 42%,transparent 62%,rgba(110,110,106,.09) 100%);
 }
 
-/* ===== 场景容器：弹性充满一屏 ===== */
-.scene{position:relative;flex:1;min-height:0;z-index:1;width:100%}
-
-/* ===== 二、右上角导航（手写风、舒朗间距） ===== */
-/* 导航栏全局常驻：fixed + 最高层级，分页切换时它不动（About 为模态浮窗，打开时让位） */
-.nav{
-  position:fixed;top:30px;right:clamp(24px,4vw,64px);z-index:85;
-  display:flex;align-items:baseline;
-  gap:clamp(1.2rem,2.5vw,2rem);
-  transition:opacity .4s ease;
-}
-body.modal-open .nav{opacity:0;pointer-events:none}
-.nav a{
-  font-family:var(--font-hand);
-  font-size:clamp(19px,1.5vw,23px);
-  position:relative;
-  color:var(--ink);
-  text-decoration:none;cursor:pointer;
-  opacity:.55;transition:opacity .3s ease,transform .3s ease;
-  display:inline-block;line-height:1.1;
-  border:0;background:none;
-}
-.nav a:nth-child(odd){transform:rotate(-1.6deg)}
-.nav a:nth-child(even){transform:rotate(1.1deg)}
-.nav a:hover{opacity:1;transform:rotate(0deg) translateY(-2px)}
-.nav a.current{opacity:1}
-/* 底部光条：所有项常驻但透明（避免 hover 时布局跳动），
-   点亮方式有两种 —— 当前页 .current，或被场景元素联动 .lit */
-.nav a::after{
-  content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:2px;
-  background:var(--accent);
-  border-radius:50% 40% 55% 45%/60% 45% 55% 40%;
-  opacity:0;transform:scaleX(.5) rotate(-1deg);
-  transition:opacity .35s ease,transform .38s var(--ease-pop),box-shadow .35s ease;
-}
-.nav a.current::after{opacity:.85;transform:scaleX(1) rotate(-1deg)}
-.nav a.lit::after{
-  opacity:1;transform:scaleX(1) rotate(-1deg);
-  box-shadow:0 0 9px 1px rgba(62,110,142,.5), 0 0 20px 5px rgba(62,110,142,.16);
-}
-.nav a.lit{opacity:1;text-shadow:0 0 10px rgba(62,110,142,.22)}
-
-/* ===== 场景区：所有元素以「水线 wl」为基准锚定，比例变化时有机联动 =====
-   锚定约定（改动前请先读）：
-   · --wl 是水线在 .art 内的高度百分比，是所有水中/水岸元素的唯一纵向基准
-   · 三个热区都用 top + translate 组合定位，二者必须成对修改，禁止再写裸 top
-   · --ar-num 必须与 --art-ar 同值，用于约束 .art 宽度，保证画面等比不破 */
-.scene{
-  --wl:54%;            /* 水线高度（相对 .art 高度） */
-  --art-ar:1600/760;   /* 画布宽高比 */
-  --ar-num:2.105;      /* = 1600/760，供 calc 约束宽度用，改 --art-ar 时同步改 */
-  --pouch-gap:7%;      /* 小包顶边与水线的间距 */
-  --fisher-drop:88%;   /* 垂钓者上移量（自身高度占比）：图底落在水线下约 4.5% */
-  --fisher-w:31%;
-  --fisher-right:2.5%;
-  --ripple-w:20%;
-  --ripple-x:50%;      /* 涟漪圆心的横向位置 */
-  --pouch-w:19%;
-  --pouch-x:50%;       /* 小包中轴的横向位置 */
-}
-
-/* ===== 三、响应式画面区 ===== */
-/* 宽度同时受「视口宽」与「视口高 × 宽高比」约束 —— 任一方向变窄都等比缩小，
-   避免 max-height 单独截断高度导致的画面压扁、元素脱离水线 */
-.art{
-  position:absolute;right:0;bottom:0;
-  width:min(92vw, 1600px, calc(100svh * var(--ar-num)));
-  aspect-ratio:var(--art-ar);
-  z-index:2;
-}
-/* 水面：从水线延展到底，并向左右铺满全屏（无断层） */
-.water-wash{
-  position:absolute;top:var(--wl);bottom:-2%;
-  left:-60vw;width:calc(100% + 120vw);
-  background:linear-gradient(180deg,
-    rgba(139,160,160,.09) 0%,
-    rgba(139,160,160,.15) 22%,
-    rgba(116,141,144,.23) 55%,
-    rgba(116,141,144,.31) 100%);
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px);
-  mask-image:linear-gradient(180deg,transparent 0,#000 22px);
-}
-.water-grain{
-  position:absolute;top:var(--wl);bottom:-2%;
-  left:-60vw;width:calc(100% + 120vw);opacity:.35;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.06' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23m)'/%3E%3C/svg%3E");
-}
-/* 水岸线：整像素描边，横向拉伸不断线 */
-.water-line,.water-hl{
-  position:absolute;left:-60vw;width:calc(100% + 120vw);
-  pointer-events:none;z-index:1;
-}
-.water-line{top:var(--wl);height:13px;margin-top:-6.5px}
-.water-hl{top:calc(var(--wl) + 13%);height:10px}
-.water-line svg,.water-hl svg{width:100%;height:100%;display:block;overflow:visible}
-
-/* ===== 文字区 ===== */
-.title-block{position:absolute;left:7%;top:19%;z-index:5;max-width:min(620px,46%)}
-/* 手写大字：素 / 水 —— 静止不动，鼠标经过时果冻般拉伸波动 */
-.cn-title{display:flex;align-items:flex-end;gap:clamp(10px,1.6vw,22px);margin-bottom:6px}
-.glyph{
-  display:block;
-  height:clamp(88px,11.5vw,148px);width:auto;
-  transform-origin:50% 92%;
-  will-change:transform;
-  transition:filter .35s ease;
-  cursor:pointer;
-}
-.glyph.g1{animation:none}
-@keyframes jelly{
-  0%{transform:scale3d(1,1,1)}
-  18%{transform:scale3d(1.16,.86,1)}
-  36%{transform:scale3d(.9,1.14,1)}
-  54%{transform:scale3d(1.08,.94,1)}
-  72%{transform:scale3d(.97,1.04,1)}
-  86%{transform:scale3d(1.02,.99,1)}
-  100%{transform:scale3d(1,1,1)}
-}
-@keyframes boing{
-  0%{transform:scale3d(1,1,1)}
-  14%{transform:scale3d(1.34,.72,1)}
-  30%{transform:scale3d(.82,1.26,1)}
-  46%{transform:scale3d(1.2,.86,1)}
-  60%{transform:scale3d(.9,1.14,1)}
-  74%{transform:scale3d(1.1,.95,1)}
-  86%{transform:scale3d(.96,1.03,1)}
-  100%{transform:scale3d(1,1,1)}
-}
-.glyph.jelly{animation:jelly .82s cubic-bezier(.28,.9,.4,1.05) both}
-.glyph.boing{animation:boing .95s cubic-bezier(.3,1.1,.35,1) both}
-.cn-title:hover .glyph{filter:drop-shadow(0 8px 10px rgba(40,36,28,.13))}
-.title-rule{width:52px;height:1px;background:var(--ink-soft);margin:26px 0 20px}
-.title-block .en{
-  font-family:var(--font-en);
-  font-weight:300;
-  font-size:clamp(12.5px,1.05vw,14.5px);
-  color:var(--muted);line-height:2.1;letter-spacing:.24em;
-  text-transform:uppercase;
-}
-.title-block .en b{
-  font-weight:500;color:var(--ink);
-  letter-spacing:.26em;
-}
-/* 逐字母波动：整段经过时按位移依次荡开，每个字母是独立个体 */
-.title-block .en .ltr{
-  display:inline-block;
-  will-change:transform;
-  transform-origin:50% 90%;
-}
-@keyframes lwave{
-  0%{transform:translateY(0) rotate(0deg)}
-  26%{transform:translateY(-4.5px) rotate(-5deg)}
-  58%{transform:translateY(1.2px) rotate(3deg)}
-  80%{transform:translateY(-1px) rotate(-1.5deg)}
-  100%{transform:translateY(0) rotate(0deg)}
-}
-.title-block .en:hover .ltr{
-  animation:lwave .62s cubic-bezier(.3,.9,.4,1) both;
-  animation-delay:calc(var(--i) * 26ms);
-}
-/* 单独划过某个字母：立即反应，不等延迟 */
-.title-block .en .ltr:hover{
-  animation:lwave .5s cubic-bezier(.3,.9,.4,1) both;
-  animation-delay:0s;
-}
-
-/* ===== 署名 ===== */
-.signature{
-  position:absolute;right:4.5%;bottom:6%;z-index:5;
-  display:flex;align-items:flex-start;gap:14px;text-align:right;
-}
-.sig-text .name{
-  font-family:var(--font-en);font-weight:500;
-  font-size:clamp(14px,1.25vw,17px);letter-spacing:.3em;text-transform:uppercase;
-  color:var(--ink);
-}
-.sig-text .date{
-  font-family:var(--font-en);font-weight:300;
-  font-size:clamp(9.5px,.82vw,11px);letter-spacing:.22em;text-transform:uppercase;
-  color:var(--muted);margin-top:9px;
-}
-/* ===== 印章 ===== */
-.seal{
-  width:26px;height:26px;background:var(--red);border-radius:3px;
-  display:flex;align-items:center;justify-content:center;flex:none;
-  box-shadow:2px 2px 0 rgba(40,36,28,.12);
-  transform:rotate(-3deg);
-}
-.seal span{font-family:var(--font-kai);font-size:15px;color:#FBFAF7;line-height:1}
-
-/* ===== 热区通用：拼贴托板 ===== */
-.hotspot{cursor:pointer;outline:none;border:0;background:none;padding:0;position:absolute;display:block}
-.hotspot .lift{
-  position:absolute;inset:0;z-index:1;   /* 压在 .stain 之上，水渍始终在元素背后 */
-  transition:transform .45s var(--ease-pop),filter .45s ease;
-  will-change:transform;
-}
-.hotspot:hover .lift,.hotspot:focus-visible .lift{
-  transform:translateY(-10px) rotate(-.6deg);
-}
-.hotspot:active .lift{transform:translateY(-4px) scale(.995);transition-duration:.12s}
-/* 悬停时的投射感：整体轻微上抬 */
-#fisher-spot .lift{transition:transform .5s var(--ease-pop),filter .5s ease}
-#fisher-spot:hover .lift{transform:translateY(-9px)}
-
-/* ===== 水渍：元素脚下的淡痕（替代原先的文字小标签） =====
-   定位约定：水渍是 .hotspot 的子元素，用百分比 inset 定位，
-   因此它与元素共用同一套水线锚定，页面缩放时相对位置恒定、不会错位。
-   水渍不带 .lift，元素悬停上抬时它留在原地发亮。 */
-.stain{
-  position:absolute;z-index:0;pointer-events:none;
-  inset:-6% -12%;
-  opacity:.6;transform:scale(.985);
-  transition:opacity .5s ease,transform .5s var(--ease-pop),filter .5s ease;
-  will-change:opacity,transform;
-}
-.stain svg{width:100%;height:100%;display:block;overflow:visible}
-/* 静止态：只有一道极淡的干涸水痕边 */
-.stain-edge{
-  fill:url(#stainFill);stroke:rgba(40,36,28,.13);
-  stroke-width:1;vector-effect:non-scaling-stroke;
-}
-.stain-edge2{
-  fill:none;stroke:rgba(40,36,28,.07);
-  stroke-width:1;vector-effect:non-scaling-stroke;
-}
-.stain-speck{fill:rgba(40,36,28,.07)}
-/* 亮层：静止时完全不可见 */
-.stain-glow{
-  fill:url(#stainGlow);stroke:rgba(62,110,142,.32);
-  stroke-width:1.2;vector-effect:non-scaling-stroke;
-  opacity:0;transition:opacity .45s ease;
-}
-/* 点击时向外荡开的一圈 */
-.stain-ring{
-  fill:none;stroke:rgba(62,110,142,.55);stroke-width:1.4;
-  vector-effect:non-scaling-stroke;opacity:0;
-  transform-box:fill-box;transform-origin:center;
-}
-/* 悬停 / 导航联动点亮：水渍浮出并微微张开 */
-.hotspot:hover .stain,
-.hotspot:focus-visible .stain,
-.hotspot.lit .stain{
-  opacity:1;transform:scale(1.035);
-  filter:drop-shadow(0 0 12px rgba(120,175,190,.30));
-}
-.hotspot:hover .stain-glow,
-.hotspot:focus-visible .stain-glow,
-.hotspot.lit .stain-glow{opacity:1}
-/* 点击：先绷紧、再荡开一圈 */
-.stain.burst{animation:stainBurst .9s cubic-bezier(.2,.75,.3,1)}
-@keyframes stainBurst{
-  0%{transform:scale(1.02);filter:brightness(1)}
-  18%{transform:scale(1.12);filter:brightness(1.45) drop-shadow(0 0 18px rgba(120,175,190,.5))}
-  100%{transform:scale(.985);filter:brightness(1)}
-}
-.stain.burst .stain-ring{animation:stainRing .95s ease-out}
-@keyframes stainRing{
-  0%{transform:scale(.62);opacity:.8}
-  100%{transform:scale(1.42);opacity:0}
-}
-/* 三滩水渍各自的落点：都在元素「脚下」，形状/倾角略有差异 */
-#fisher-spot .stain{inset:56% -8% -16% -10%;opacity:.5;transform:scale(.985) rotate(-1.6deg)}
-#fisher-spot:hover .stain,#fisher-spot.lit .stain{transform:scale(1.035) rotate(-1.6deg)}
-#ripple-spot .stain{inset:6% -14% -10% -14%;transform:scale(.985) rotate(1.2deg)}
-#ripple-spot:hover .stain,#ripple-spot.lit .stain{transform:scale(1.035) rotate(1.2deg)}
-#pouch-spot .stain{inset:52% -16% -12% -16%;opacity:.52;transform:scale(.985) rotate(-.8deg)}
-#pouch-spot:hover .stain,#pouch-spot.lit .stain{transform:scale(1.03) rotate(-.8deg)}
-
-/* ===== 鱼线层：由 JS 按两点实时测算（竿尖 ↔ 涟漪圆心 ↔ 小包） ===== */
-.line-layer{
-  position:absolute;inset:0;width:100%;height:100%;
-  overflow:visible;z-index:3;pointer-events:none;
-}
+/* ===== 内页胶带 ===== */
 .tape{
   position:absolute;background:var(--tape);opacity:.75;mix-blend-mode:multiply;
   box-shadow:0 1px 2px rgba(40,36,28,.08);
   clip-path:polygon(2% 8%,98% 0%,100% 88%,0% 100%);
   z-index:7;pointer-events:none;
 }
-
-/* 热区位置：全部相对水线锚定，比例变化时保持构图关系 */
-/* 涟漪：圆心正好落在水线上（top 给出圆心位置，-50% 位移把框心对上去） */
-#ripple-spot{
-  left:var(--ripple-x);top:var(--wl);
-  width:var(--ripple-w);height:auto;aspect-ratio:320/190;
-  transform:translate(-50%,-50%);
-  z-index:5;
-}
-/* 小包：顶边吊在水线下方 --pouch-gap 处，整体沉在水里 */
-#pouch-spot{
-  left:var(--pouch-x);top:calc(var(--wl) + var(--pouch-gap));
-  width:var(--pouch-w);height:auto;aspect-ratio:304/250;
-  transform:translateX(-50%);
-  z-index:5;
-}
-#fisher-spot{
-  left:auto;right:var(--fisher-right);top:var(--wl);
-  width:var(--fisher-w);height:auto;aspect-ratio:901/519;
-  transform:translateY(calc(var(--fisher-drop) * -1));
-  z-index:4;
-}
-#fisher-spot .bob{position:absolute;inset:0;z-index:1;animation:bob 6.5s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.fisher-img{
-  width:100%;height:auto;display:block;
-  filter:drop-shadow(0 10px 14px rgba(40,36,28,.10));
-  transition:filter .5s ease;
-}
-#fisher-spot:hover .fisher-img{filter:drop-shadow(0 20px 22px rgba(40,36,28,.15))}
-
-/* 位置一律由上面的水线锚定块决定，此处不再覆写 left/top */
-#ripple-spot .lift{border-radius:50%}
-.ripple-ring{transform-origin:160px 90px;animation:ripple var(--ripple-dur) ease-out infinite;opacity:0}
-.ripple-ring.r2{animation-delay:calc(var(--ripple-dur)/-3)}
-.ripple-ring.r3{animation-delay:calc(var(--ripple-dur)/-3*2)}
-@keyframes ripple{
-  0%{transform:scale(.18);opacity:0}
-  14%{opacity:.8}
-  100%{transform:scale(1.32);opacity:0}
-}
-.ripple-dot{transform-origin:160px 90px;animation:dotpulse calc(var(--ripple-dur)*1.5) ease-in-out infinite}
-@keyframes dotpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
-#ripple-spot:hover .ripple-ring{animation-duration:calc(var(--ripple-dur)*.55)}
-
-#pouch-spot .sway{position:absolute;inset:0;transform-origin:50% 12%;animation:pouchsway 6s ease-in-out infinite}
-@keyframes pouchsway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}
-.card{transform-origin:var(--ox) var(--oy)}
-#pouch-spot:hover .card{animation:cardwob 1.6s ease-in-out infinite}
-#pouch-spot:hover .card.c1{animation-duration:1.25s;animation-delay:0s}
-#pouch-spot:hover .card.c2{animation-duration:1.55s;animation-delay:.12s}
-#pouch-spot:hover .card.c3{animation-duration:1.4s;animation-delay:.2s}
-#pouch-spot:hover .card.c4{animation-duration:1.8s;animation-delay:.3s}
-@keyframes cardwob{
-  0%,100%{transform:rotate(var(--rot)) translateY(0)}
-  30%{transform:rotate(calc(var(--rot) + 3.5deg)) translateY(-3px)}
-  65%{transform:rotate(calc(var(--rot) - 3deg)) translateY(2px)}
-}
-.card.c4{animation:peek 7s ease-in-out infinite}
-@keyframes peek{
-  0%,86%,100%{transform:rotate(var(--rot))}
-  90%{transform:rotate(calc(var(--rot) + 5deg))}
-  94%{transform:rotate(calc(var(--rot) - 3deg))}
-}
-#pouch-spot:hover .card.c4{animation:cardwob 1.8s ease-in-out infinite}
-.zipper-pull{transform-origin:236px 46px;animation:pullswing 5s ease-in-out infinite}
-@keyframes pullswing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
-
-/* 鱼线摆动 */
-.sway{animation:linesway 7s ease-in-out infinite;transform-origin:1052px 398px}
-@keyframes linesway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.7deg)}}
-
 /* ===== About 浮窗：两阶段开合（入场弹性上浮，离场柔和落下） ===== */
 #about-overlay{
   position:fixed;inset:0;z-index:50;
@@ -647,48 +303,71 @@ body.modal-open .nav{opacity:0;pointer-events:none}
   display:none;flex-direction:column;
   align-items:stretch;justify-content:flex-start;gap:0;padding:0;
 }
-#page-projects.open{display:flex;animation:fadein .45s ease}
-#page-projects .nav{top:clamp(18px,3.2vh,30px)}
+#page-projects.preparing { display:flex; visibility:hidden; pointer-events:none; }
+body:has(#page-projects.open) .scene,
+body.page-mode:has([data-nav="projects"].current) .scene {
+  filter:none; transition:opacity .22s ease,transform .32s ease;
+}
+#page-projects.open { display:flex; visibility:visible; pointer-events:auto; animation:deck-enter .32s ease-out both; }
+#page-projects.sinking { animation:deck-leave .24s ease-in both; }
+@keyframes deck-enter {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:none; }
+}
+@keyframes deck-leave { to { opacity:0; transform:translateY(10px); } }
 
 /* 卡片舞台：撑满导航以下的全部空间 */
 /* 上边距要够，卡片翻起来才不会顶到右上角导航文字 */
 .deck-area{
   position:relative;flex:1;min-height:0;
   display:flex;align-items:center;justify-content:center;
-  padding:clamp(52px,6.8vh,76px) clamp(58px,7.5vw,124px) clamp(16px,3vh,34px);
+  padding:clamp(54px,6.5vh,76px) clamp(58px,7.5vw,124px) clamp(12px,2vh,30px);
 }
 /* 设计基准尺寸固定，整体用 scale 适配视口 —— 卡内版式因此永远等比 */
 .deck{
   position:relative;flex:none;transform-origin:center center;
-  transition:transform .3s ease;
 }
 .card-slot{
   position:absolute;inset:0;
-  transition:transform .62s cubic-bezier(.22,.61,.36,1),
-             opacity .5s ease, box-shadow .5s ease;
-  will-change:transform;
+  transition:transform .42s cubic-bezier(.22,.7,.26,1);
 }
 .card-slot iframe{
   width:100%;height:100%;border:0;display:block;background:transparent;
 }
+/* 后两张只露纸边，切到最前面才显示 iframe 中的正文。 */
+.card-slot[data-i="0"] { --paper-back:url("project-cards/back-xi.webp"); }
+.card-slot[data-i="1"] { --paper-back:url("project-cards/back-intern.webp"); }
+.card-slot[data-i="2"] { --paper-back:url("project-cards/back-award.webp"); }
+.card-slot::before {
+  content:""; position:absolute; inset:5% .5%;
+  background:var(--paper-back) center / 100% 100%;
+  box-shadow:0 3px 5px #36291414, 0 12px 23px #3629141c;
+  border-radius:4% 3% 4% 3% / 5% 4% 4% 5%;
+  pointer-events:none;
+}
+.card-slot[data-pos="0"].ready::before { display:none; }
+.card-slot:not([data-pos="0"]) iframe, .card-slot:not(.ready) iframe { visibility:hidden; }
+.card-slot[data-pos="0"].ready iframe { animation:reveal-card .22s ease-out; }
+@keyframes reveal-card { from { opacity:.5; } to { opacity:1; } }
+.deck[aria-busy="true"] { cursor:progress; }
 /* 非顶层盖一层透明盾：点击即把那张翻上来，同时挡住 iframe 抢事件 */
 .slot-shield{position:absolute;inset:0;cursor:pointer;background:transparent}
 
 /* 三种叠放姿态：rel 0=最上 1=中 2=最底，错位很小，只是「零散」不是「散乱」 */
 .card-slot[data-pos="0"]{
-  z-index:3;opacity:1;
-  transform:rotate(-1.1deg) translate(0,0) scale(1);
-  filter:drop-shadow(0 20px 32px rgba(40,36,28,.17));
+  z-index:3; transform:none;
 }
 .card-slot[data-pos="1"]{
-  z-index:2;opacity:.97;
-  transform:rotate(2.4deg) translate(34px,18px) scale(.965);
-  filter:drop-shadow(0 10px 18px rgba(40,36,28,.10));
+  z-index:2;
+  transform:rotate(2.2deg) translate(27px,14px) scale(.978);
 }
 .card-slot[data-pos="2"]{
-  z-index:1;opacity:.93;
-  transform:rotate(-3.2deg) translate(-30px,26px) scale(.93);
-  filter:drop-shadow(0 7px 13px rgba(40,36,28,.07));
+  z-index:1;
+  transform:rotate(-2.8deg) translate(-25px,23px) scale(.96);
+}
+@media (min-width: 901px) {
+  /* 第一张的纸纹自带一圈白边，给蓝纸的毛边多留一点空间。 */
+  .card-slot[data-i="1"][data-pos="1"]::before { inset:5% 0 3%; }
 }
 
 /* 左右翻页：半透明圆按钮 */
@@ -698,8 +377,6 @@ body.modal-open .nav{opacity:0;pointer-events:none}
   border-radius:50%;
   border:1px solid rgba(40,36,28,.16);
   background:rgba(251,250,247,.48);
-  backdrop-filter:blur(8px) saturate(1.06);
-  -webkit-backdrop-filter:blur(8px) saturate(1.06);
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;color:var(--ink-mid);
   box-shadow:0 2px 12px rgba(40,36,28,.06);
@@ -719,74 +396,24 @@ body.modal-open .nav{opacity:0;pointer-events:none}
 .deck-arrow svg{width:40%;height:40%;display:block;overflow:visible}
 @media (max-width:900px){
   /* 窄屏画面小，箭头要贴边、错位要收，否则圆按钮会压在卡片上 */
-  .deck-area{padding:clamp(46px,6vh,58px) clamp(66px,17vw,78px) clamp(12px,2vh,22px)}
+  .deck-area{padding:clamp(52px,6vh,62px) 54px 18px}
   .deck-arrow{width:36px;height:36px}
   .deck-arrow.prev{left:8px}
   .deck-arrow.next{right:8px}
   .card-slot[data-pos="1"]{transform:rotate(2deg) translate(11px,10px) scale(.97)}
   .card-slot[data-pos="2"]{transform:rotate(-2.4deg) translate(-9px,13px) scale(.94)}
 }
-/* ===== 水滴入湖 · 分页转场（约 1.2s 走完，余波荡到 1.4s） =====
-   构成：一颗水珠自上方坠落 → 触水溅起几点极小的水花 → 四圈涟漪层层外扩
-        → 一层水膜荡满全屏，新页面在水膜中浮现
-   落点取触发元素的中心（小包 / 涟漪 / 导航项），所以从哪里点就从哪里荡开 */
-.drop-stage{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
-
-/* 水珠 */
-.drop-core{
-  position:absolute;width:15px;height:19px;margin:-10px 0 0 -7px;
-  border-radius:50% 50% 47% 47%/60% 60% 40% 40%;
-  background:linear-gradient(180deg,rgba(96,110,112,.5),rgba(46,56,58,.72));
-  box-shadow:0 3px 8px rgba(46,56,58,.2), inset 0 -3px 4px rgba(255,255,255,.3);
-  opacity:0;animation:drop-fall .44s cubic-bezier(.45,0,.85,.42) forwards;
+@media (max-width:600px) {
+  .deck-area { padding:54px 20px calc(66px + env(safe-area-inset-bottom)); }
+  .deck-arrow { top:auto; bottom:calc(11px + env(safe-area-inset-bottom)); width:42px; height:42px; transform:none; }
+  .deck-arrow:hover { transform:scale(1.04); }
+  .deck-arrow:active { transform:scale(.94); }
+  .deck-arrow.prev { left:calc(50% - 64px); }
+  .deck-arrow.next { right:calc(50% - 64px); }
+  .card-slot::before { inset:3% 0 2%; }
+  .card-slot[data-pos="1"] { transform:rotate(1.4deg) translate(8px,5px) scale(.974); }
+  .card-slot[data-pos="2"] { transform:rotate(-1.5deg) translate(-8px,9px) scale(.961); }
 }
-@keyframes drop-fall{
-  0%  {transform:translate3d(0,-30vh,0) scale(.5,.8);opacity:0}
-  16% {opacity:.92}
-  66% {transform:translate3d(0,0,0) scale(.82,1.18);opacity:.95}
-  86% {transform:translate3d(0,3px,0) scale(1.4,.46);opacity:.6}
-  100%{transform:translate3d(0,8px,0) scale(2,.14);opacity:0}
-}
-/* 触水溅起的小水花 */
-.drop-spray{
-  position:absolute;width:6px;height:6px;border-radius:50%;
-  background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.75),rgba(96,110,112,.5) 60%,rgba(60,70,72,.08));
-  opacity:0;animation:spray-out .52s cubic-bezier(.2,.7,.3,1) forwards;
-}
-@keyframes spray-out{
-  0%  {transform:translate(-50%,-50%) translate(0,0) scale(.35);opacity:0}
-  22% {opacity:.8}
-  100%{transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) scale(.55);opacity:0}
-}
-/* 涟漪环：层层外扩，越外圈越淡、越细 */
-.drop-ring{
-  position:absolute;border-radius:50%;
-  border:1.6px solid rgba(58,54,44,.5);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.26), 0 0 14px rgba(116,141,144,.16);
-  opacity:0;animation:ring-spread .88s cubic-bezier(.16,.66,.26,1) forwards;
-  will-change:transform,opacity;
-}
-@keyframes ring-spread{
-  0%  {transform:translate(-50%,-50%) scale(.015);opacity:0;border-width:2.6px}
-  14% {opacity:var(--ra,.46)}
-  60% {border-width:1.1px}
-  100%{transform:translate(-50%,-50%) scale(1);opacity:0;border-width:.55px}
-}
-/* 水膜：荡满全屏的一层极淡水色，不遮底图，只作过渡 */
-.drop-flood{
-  position:absolute;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,
-    rgba(116,141,144,.22) 0%, rgba(116,141,144,.17) 54%,
-    rgba(96,120,124,.09) 80%, rgba(96,120,124,0) 100%);
-  opacity:0;animation:flood-spread 1.05s cubic-bezier(.2,.68,.26,1) forwards;
-}
-@keyframes flood-spread{
-  0%  {transform:translate(-50%,-50%) scale(.02);opacity:0}
-  24% {opacity:1}
-  72% {opacity:.8}
-  100%{transform:translate(-50%,-50%) scale(1);opacity:0}
-}
-
 /* 进入分页：首页场景如水底般沉下去，让位给新页面 */
 .scene{transition:opacity .72s ease,transform .85s cubic-bezier(.4,0,.2,1),filter .72s ease}
 body.page-mode .scene{
@@ -794,300 +421,141 @@ body.page-mode .scene{
   filter:blur(4px);pointer-events:none;
 }
 
-/* ===== 三、窄屏：纵向流式布局（画面区比例随之变方，水带自动变高） ===== */
-@media (min-width:769px) and (max-width:1024px) and (orientation:portrait){
-  .scene{
-    --art-ar:1600/900;       /* 更方的比例 → 水带更高 */
-    --ar-num:1.778;
-    --fisher-w:34%;--fisher-right:3%;
-    --ripple-w:24%;--pouch-w:23%;--pouch-gap:8.6%;
-  }
-  .art{width:min(126vw, calc(100svh * var(--ar-num)));right:-12vw}
-  .title-block{margin:12vh 8% 0}
-}
-@media (max-width:768px){
-  .nav{
-    top:18px;right:auto;left:0;width:100%;
-    justify-content:center;gap:1.2rem;
-  }
-  .nav a{font-size:19px}
-  .title-block{
-    position:relative;left:auto;top:auto;max-width:none;
-    margin:12vh 8% 0;
-  }
-  .title-block .cn{font-size:clamp(26px,7vw,32px)}
-  .scene{
-    --wl:56%;
-    --art-ar:1000/1040;      /* 手机端用接近方形的画布，水面占比不再被压扁 */
-    --ar-num:0.962;
-    --fisher-w:44%;--fisher-right:3%;
-    --ripple-w:30%;--ripple-x:34%;   /* 涟漪左移，给右侧垂钓者让位 */
-    --pouch-w:32%;--pouch-x:29%;--pouch-gap:9%;   /* 小包左移，右下角留给署名 */
-  }
-  .art{width:min(118vw, calc(100svh * var(--ar-num)));right:-4vw}
-  /* 手机端画面更靠边，水渍横向收窄，避免边缘被视口切掉 */
-  #fisher-spot .stain{inset:56% -2% -16% -10%}
-  #pouch-spot .stain{inset:52% -12% -14% -12%}
-  /* 署名始终钉在右下角：保持 absolute，不要回到文档流（否则会漂到左上） */
-  .signature{
-    right:5.5%;bottom:4.2%;gap:10px;
-  }
-  /* 窄屏收窄署名：日期折行，避免横向铺开撞到水下的小包 */
-  .sig-text{max-width:118px}
-  .sig-text .name{font-size:12.5px;letter-spacing:.2em;white-space:nowrap}
-  .sig-text .date{
-    font-size:8.5px;letter-spacing:.14em;margin-top:7px;
-    white-space:normal;line-height:1.65;
-  }
-  .seal{width:22px;height:22px}
-  .seal span{font-size:13px}
+@media(max-width:768px){
   .about-card{flex-direction:column;height:min(86vh,92vh);width:92vw;overflow:auto}  .about-left{padding:44px 32px 20px 36px}
   .about-right{padding:8px 32px 40px 36px}
   .photo-stack{min-height:260px}
-}
-/* 中等窄屏（平板竖屏）：署名仍钉在右下角，宽度放宽，不必折到手机那么窄 */
-@media (min-width:561px) and (max-width:768px){
-  .signature{right:5%;bottom:5%}
-  .sig-text{max-width:180px}
-  .sig-text .name{font-size:14px;letter-spacing:.26em}
-  .sig-text .date{font-size:9.5px;letter-spacing:.18em;line-height:1.55}
-}
-@media (max-height:480px) and (orientation:landscape){
-  .title-block{top:14%}
-  .title-block .cn{font-size:24px}
-  .nav{top:14px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important}
 }
 </style>
-<style>.bob2{animation:bob 6.5s ease-in-out infinite;transform-origin:1245px 300px;transition:transform .45s cubic-bezier(.22,1.4,.36,1)}</style><style id="__dm_no_drag_style__">* { -webkit-user-drag: none !important; }</style><style id="__dm_bindable_badge_style__">[data-sp-bindable="database"]{outline:1px dashed #0088ff;outline-offset:2px;border-radius:4px;}[data-sp-bindable="database"] *{pointer-events:none !important;transition:none !important;animation:none !important;}[data-sp-bindable="database"]{transition:none !important;animation:none !important;}</style></head>
-<body data-page-node-id="cplTJGfkdlJD47kHUn8ZX4" style="position: relative;">
-
-<div class="paper-photo" data-page-node-id="GHdik9kU91oF0uEbQLvz0Z"></div>
-<div class="paper-grain" data-page-node-id="0urUEyDFRo6kn0TuGe1sRS"></div>
-<div class="vignette" data-page-node-id="1toClFltPHzO5ZL1YKID2v"></div>
-
-<nav class="nav" aria-label="主导航" data-page-node-id="C5E11HZGhTa1DOGL4XpFUu">
-  <a data-nav="home" class="current" data-page-node-id="VJNx9fHSo9HFcwe0aHxYVe">HOME</a>
-  <a data-nav="about" data-page-node-id="PO20RHyBYWU9j3mpmANxNl">ABOUT</a>
-  <a data-nav="projects" data-page-node-id="bCJVpgnRVbITFo9w9WDXnd">PROJECTS</a>
-  <a data-nav="trace" data-page-node-id="H5PR23JmvNVij61A0dKzn7">TRACE</a>
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/dive.css">
+<link rel="stylesheet" href="assets/trace.css">
+</head>
+<body>
+<div class="paper-photo"></div>
+<div class="paper-grain"></div>
+<div class="vignette"></div>
+<nav class="nav" aria-label="主导航">
+  <button data-nav="home" class="current" aria-current="page">Home</button>
+  <button data-nav="about">About</button>
+  <button data-nav="projects">Projects</button>
+  <button data-nav="trace">Trace</button>
 </nav>
 
-<div class="scene" data-page-node-id="xY3OnRuA3dFl9QwDNNM4hO">
-
-  <!-- ===== 画面区：水线 + 垂钓者 + 鱼线（一体构图，随窗口等比缩放） ===== -->
-  <div class="art" data-page-node-id="yhiFi4XIb0vR6aKLfcEzKG">
-    <div class="water-wash" data-page-node-id="E4U5DZfaw0OcHOasmAwmzA"></div>
-    <div class="water-grain" data-page-node-id="ETkXPDdoEtTjMAxAGCB6Pj"></div>
-
-    <div class="water-line" aria-hidden="true" data-page-node-id="lJ2w8aMjgf3jYObEmhhQH8">
-      <svg viewBox="0 0 1000 13" preserveAspectRatio="none" data-page-node-id="3K28CNVa4jXLEyikHkxi8Q">
-        <path d="M0 7 C 120 4, 260 9, 400 7 S 700 3, 860 7 S 970 8, 1000 7" stroke="rgba(40,36,28,.42)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" data-page-node-id="NQGse6kr2DVwz4HjriO8cx"></path>
-        <path d="M0 11 C 200 9, 420 13, 640 10 S 880 8, 1000 11" stroke="rgba(40,36,28,.12)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" data-page-node-id="yqmBTP0RyldTs6QSPDFbvL"></path>
-      </svg>
-    </div>
-    <div class="water-hl" aria-hidden="true" data-page-node-id="9my1oUcicH7gFmxmdOZ8Zx">
-      <svg viewBox="0 0 1000 10" preserveAspectRatio="none" data-page-node-id="EKMENScptWW50VJGfAhDFg">
-        <path d="M40 5 C 160 2, 260 7, 380 5" stroke="rgba(251,250,247,.5)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" data-page-node-id="r4RC5Mwz8kDtVVEfTGAr5s"></path>
-        <path d="M600 6 C 720 3, 830 8, 950 6" stroke="rgba(251,250,247,.4)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" data-page-node-id="KJ9s4ZbH6SHkpdncA3BSmP"></path>
-      </svg>
-    </div><svg data-page-node-id="mTZCWZTyghVqwksiOKL7Nn" class="line-layer" id="line-layer" aria-hidden="true" fill="none" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none" viewBox="0 0 501.0 521.0">
-      <path data-page-node-id="AIPjEB3qAywe0qWQTMffdp" id="line-main" d="M266.9 212.1 Q218.6 315.2 170.3 291.8" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important" stroke="rgba(40,36,28,.72)" stroke-width="1.5" stroke-linecap="round" fill="none"></path>
-      <path data-page-node-id="xK0iulFKHzOia7EZMQO9kF" id="line-deep" d="M170.3 291.8 Q170.3 319.8 145.3 347.9" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important" stroke="rgba(40,36,28,.30)" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-dasharray="1 7"></path>
-    </svg><button data-page-node-id="B1NH02McTBAgBCfngLaFjn" class="hotspot" id="fisher-spot" aria-label="关于我 About">
-      <span class="stain" aria-hidden="true" data-stain="about" data-page-node-id="BkYkrYZDvt4Fgx8cYOv4lo">
-        <svg viewBox="0 0 200 120" preserveAspectRatio="none" data-page-node-id="JlfKJ3TJI2cvl1EeobEotz">
-          <path class="stain-edge" d="M24 62 C 20 36 52 12 100 10 C 150 8 180 32 178 60 C 176 90 142 110 94 111 C 46 112 28 88 24 62 Z" data-page-node-id="ThVvuKIKvIKRC8XMOyhETv"></path>
-          <path class="stain-edge2" d="M52 62 C 50 42 74 25 102 24 C 134 23 156 39 154 59 C 152 81 130 95 95 96 C 62 97 54 80 52 62 Z" data-page-node-id="d7USy5nUrvXifUyY9LjCyp"></path>
-          <ellipse class="stain-speck" cx="36" cy="102" rx="7" ry="3" data-page-node-id="UKAu0UVT7KvOec1Kpmp7s0"></ellipse>
-          <ellipse class="stain-speck" cx="168" cy="26" rx="5" ry="2.4" data-page-node-id="XlhGiY4c1NJOdkrQ5iaZpj"></ellipse>
-          <path class="stain-glow" d="M24 62 C 20 36 52 12 100 10 C 150 8 180 32 178 60 C 176 90 142 110 94 111 C 46 112 28 88 24 62 Z" data-page-node-id="NFD8lNS5hcieWH726xBe8P"></path>
-          <path class="stain-ring" d="M24 62 C 20 36 52 12 100 10 C 150 8 180 32 178 60 C 176 90 142 110 94 111 C 46 112 28 88 24 62 Z" data-page-node-id="HMcng9A0g0DqtK9icQWt0g"></path>
-        </svg>
-      </span>
-      <span data-page-node-id="tZ2X7YFutf5c1FW2Cxme77" class="bob" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;position:absolute;inset:0;animation:bob 6.5s ease-in-out infinite">
-        <span data-page-node-id="DCXQZAmt60i0lx00TNgq4D" class="lift" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;position:absolute;inset:0;transition:transform .5s cubic-bezier(.22,1.4,.36,1),filter .5s ease;will-change:transform">
-          <img data-page-node-id="ZrB9fLXIpfbLsO1oG51lxv" class="fisher-img" id="fisher-img" src="assets/fisher.png" alt="垂钓的人" draggable="false" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(40,36,28,.10));transition:filter .5s ease">
-        </span>
-      </span>
-    </button>
-
-
-    <!-- ===== 鱼线层：JS 实时测算竿尖与涟漪圆心，始终相连 ===== -->
-    
-
-
-
-
-    <!-- ===== 垂钓者热区（AI 素材，点击开 About） ===== -->
-    
-
-    <!-- ===== 涟漪热区（点击进 Trace） ===== -->
-    <button class="hotspot" id="ripple-spot" aria-label="足迹 Trace" data-page-node-id="Zq56ADDCRhA7xqM7t9YFX0">
-      <span class="stain" aria-hidden="true" data-stain="trace" data-page-node-id="4Y5tJkEvHSIZv8zVeMMx0R">
-        <svg viewBox="0 0 200 120" preserveAspectRatio="none" data-page-node-id="YWanvzKFqD5IQn3Aak73Pq">
-          <path class="stain-edge" d="M20 58 C 18 30 54 9 102 8 C 154 7 186 29 183 57 C 180 87 146 111 95 112 C 45 113 22 88 20 58 Z" data-page-node-id="YM5fMOAZV7PBbeJBlm2s4k"></path>
-          <path class="stain-edge2" d="M46 58 C 45 38 70 22 103 21 C 138 20 160 36 158 56 C 156 79 133 94 96 95 C 60 96 47 79 46 58 Z" data-page-node-id="rx3VHRITloDe1Ucu3kLYOx"></path>
-          <ellipse class="stain-speck" cx="30" cy="98" rx="7.5" ry="3.2" data-page-node-id="61aNrKAAAqtFjEzBhtFpIk"></ellipse>
-          <ellipse class="stain-speck" cx="174" cy="27" rx="5.5" ry="2.5" data-page-node-id="oELzEZRSB35D9YUd8n0VXq"></ellipse>
-          <path class="stain-glow" d="M20 58 C 18 30 54 9 102 8 C 154 7 186 29 183 57 C 180 87 146 111 95 112 C 45 113 22 88 20 58 Z" data-page-node-id="WNVVhaZjNrLhpUDgqKSHPL"></path>
-          <path class="stain-ring" d="M20 58 C 18 30 54 9 102 8 C 154 7 186 29 183 57 C 180 87 146 111 95 112 C 45 113 22 88 20 58 Z" data-page-node-id="gvuHCggnPH4VwL9HNUFgfp"></path>
-        </svg>
-      </span>
-      <span class="lift" data-page-node-id="aSvlYlkG4XB7m8bYRC4Zk1">
-        <svg viewBox="0 0 320 190" fill="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" data-page-node-id="xsJVBB28hOYNAxAD9oBwp6">
-          <!-- 水色晕染：让涟漪在纸面上有落点，不再被一眼忽略 -->
-          <ellipse cx="160" cy="92" rx="146" ry="46" fill="rgba(116,141,144,.12)" filter="url(#softBlur)" data-page-node-id="ripple-blot"></ellipse>
-          <ellipse cx="160" cy="92" rx="128" ry="38" fill="rgba(116,141,144,.06)" filter="url(#softBlur)" data-page-node-id="ripple-blot2"></ellipse>
-          <ellipse cx="160" cy="90" rx="132" ry="40" stroke="rgba(40,36,28,.13)" stroke-width="1.2" data-page-node-id="ripple-outline"></ellipse>
-          <g class="ripple-ring r1" data-page-node-id="n7ifSdqc1vvrdx4sIHXqzX">
-            <ellipse cx="160" cy="90" rx="118" ry="34" stroke="rgba(40,36,28,.72)" stroke-width="2.2" data-page-node-id="ZfIy4Ld2AKnPPFs1VNukU3"></ellipse>
-          </g>
-          <g class="ripple-ring r2" data-page-node-id="wI2EOjDpHwHrgmosxfyqiq">
-            <ellipse cx="160" cy="90" rx="118" ry="34" stroke="rgba(40,36,28,.56)" stroke-width="2" data-page-node-id="wXZXH1wQSSP7vgk2yp2l76"></ellipse>
-          </g>
-          <g class="ripple-ring r3" data-page-node-id="IgBGtFEZeNy8rvtRvgnCZz">
-            <ellipse cx="160" cy="90" rx="118" ry="34" stroke="rgba(40,36,28,.42)" stroke-width="1.8" data-page-node-id="QtDmzXxhV1sKYey7WjzahN"></ellipse>
-          </g>
-          <ellipse class="ripple-dot" cx="160" cy="90" rx="9" ry="3.4" fill="rgba(40,36,28,.6)" data-page-node-id="tFbEHriJbyeKOEMo1MjnR3"></ellipse>
-        </svg>
-      
-    </span></button>
-
-    <!-- ===== 水下小包 + 卡片热区（点击进 Projects） ===== -->
-    <button class="hotspot" id="pouch-spot" aria-label="项目 Projects" data-page-node-id="ok1cITcKI6Gg6nsZ1UwIRq">
-      <span class="stain" aria-hidden="true" data-stain="projects" data-page-node-id="zfzB0QBGJusBzIzQVBxKXH">
-        <svg viewBox="0 0 200 120" preserveAspectRatio="none" data-page-node-id="4ylOPV15oplyVYJ6o0xzDT">
-          <path class="stain-edge" d="M22 60 C 19 32 56 10 101 9 C 148 8 182 30 179 58 C 176 88 144 112 96 113 C 47 114 25 88 22 60 Z" data-page-node-id="JMjSQEnn0EcJnQG8A3eo9I"></path>
-          <path class="stain-edge2" d="M50 60 C 48 40 72 23 101 22 C 132 21 154 38 152 58 C 150 80 128 95 95 96 C 61 97 51 79 50 60 Z" data-page-node-id="zWLYX5tIGIgXL3MLCE95cq"></path>
-          <ellipse class="stain-speck" cx="33" cy="101" rx="6.5" ry="2.9" data-page-node-id="MzkVfs6C3b8Efv1NQxIx7o"></ellipse>
-          <ellipse class="stain-speck" cx="170" cy="24" rx="5.2" ry="2.4" data-page-node-id="6zNkiFxENqZZaXmQF3xKFU"></ellipse>
-          <path class="stain-glow" d="M22 60 C 19 32 56 10 101 9 C 148 8 182 30 179 58 C 176 88 144 112 96 113 C 47 114 25 88 22 60 Z" data-page-node-id="OPi7Q2iq6ipR0zPRgj0wVU"></path>
-          <path class="stain-ring" d="M22 60 C 19 32 56 10 101 9 C 148 8 182 30 179 58 C 176 88 144 112 96 113 C 47 114 25 88 22 60 Z" data-page-node-id="Xf5WhHxsHbZrBJokGnrhfO"></path>
-        </svg>
-      </span>
-      <span class="sway" data-page-node-id="ara7wnkk9pAk8JXL5TC34v">
-        <span class="lift" data-page-node-id="usm7IlAPUn8vXJE8EIzgTa">
-          <svg viewBox="0 0 304 250" fill="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" data-page-node-id="7J5Exbt7o4WqHnufOdaZQF">
-            <defs data-page-node-id="UIezaMISpE13fS8DBKyoKX">
-              <clipPath id="pouchClip" data-page-node-id="9fjnGkALeAE0kR22ywa24J">
-                <rect x="42" y="30" width="220" height="186" rx="30" data-page-node-id="l5a8N2FnCyvJFyPcQx7cu5"></rect>
-              </clipPath>
-              <filter id="pouchShadowBlur" x="-30%" y="-30%" width="160%" height="160%" data-page-node-id="r1FaNqZiQblMzFVGFkru29">
-                <feGaussianBlur stdDeviation="7" data-page-node-id="FB3el4NQpQNHt38k1dW96A"></feGaussianBlur>
-              </filter>
-            </defs>
-            <rect x="48" y="40" width="220" height="186" rx="30" fill="rgba(30,50,52,.12)" filter="url(#pouchShadowBlur)" transform="translate(8,14)" data-page-node-id="LZjQdXb1PfTKHAwZ8m6VFE"></rect>
-            <g clip-path="url(#pouchClip)" data-page-node-id="B9ziqa0kA5nV2RHHlOnWSK">
-              <g class="card c1" style="--rot:-9deg;--ox:152px;--oy:120px" data-page-node-id="5lVsXmycaDRcqwgAfvtjLu">
-                <g transform="rotate(-13 152 122)" data-page-node-id="RPwGJDUWRhO9qTpyVb5Rlh">
-                  <rect x="84" y="78" width="122" height="82" rx="10" fill="#D95744" data-page-node-id="8RH38qSwCcWtwrcxFuNAAc"></rect>
-                  <path d="M112 148 L134 120 L150 136 L168 112 L194 148 Z" fill="none" stroke="#FAF9F5" stroke-width="3.4" stroke-linejoin="round" data-page-node-id="ttMSamtheAE7QPkzO5wxYO"></path>
-                </g>
-              </g>
-              <g class="card c2" style="--rot:-3deg;--ox:152px;--oy:120px" data-page-node-id="mOy63jWDaH3rHqj7OLSa0l">
-                <g transform="rotate(-4 152 122)" data-page-node-id="T0qPG7zbDFcWlEDdkzharD">
-                  <rect x="103" y="86" width="122" height="82" rx="10" fill="#E8A93B" data-page-node-id="nhDB1Ki6J5DX4p8AQCdDwd"></rect>
-                  <path d="M118 146 Q130 130 142 146 Q154 162 166 146 Q178 130 190 146" fill="none" stroke="#FAF9F5" stroke-width="3.4" stroke-linecap="round" data-page-node-id="aPhDVF0wUdEFySCOelLSvz"></path>
-                </g>
-              </g>
-              <g class="card c3" style="--rot:3deg;--ox:152px;--oy:120px" data-page-node-id="EHy9sY70sxxBwMppvb7xGt">
-                <g transform="rotate(6 152 122)" data-page-node-id="mrgNsN9Dg2HXX4oFxWcvZd">
-                  <rect x="86" y="77" width="122" height="82" rx="10" fill="#3E6E8E" data-page-node-id="vODsWY5lNpvrkWcsiw7YbV"></rect>
-                  <circle cx="151" cy="121" r="14" fill="none" stroke="#FAF9F5" stroke-width="3.4" data-page-node-id="uUHZoaCmCckXlz1vtu90bB"></circle>
-                  <path d="M151 100 L151 94 M151 148 L151 142 M130 121 L124 121 M178 121 L172 121" stroke="#FAF9F5" stroke-width="3" stroke-linecap="round" data-page-node-id="GBQPJAaLpFFLCUEm1EOSET"></path>
-                </g>
-              </g>
-              <g class="card c4" style="--rot:8deg;--ox:152px;--oy:120px" data-page-node-id="dcE2kVy9BTJ703u22u4aB7">
-                <g transform="rotate(11 152 122)" data-page-node-id="PsLEHWd3nAklmTkZNoXTuJ">
-                  <rect x="97" y="83" width="122" height="82" rx="10" fill="#5F8266" data-page-node-id="9e477K29kibxYFWwkuoZyL"></rect>
-                  <path d="M126 142 Q138 122 148 142 M156 142 Q166 118 182 142" fill="none" stroke="#FAF9F5" stroke-width="3.4" stroke-linecap="round" data-page-node-id="RbOGIjtCCaEzBG1WphgILI"></path>
-                  <circle cx="186" cy="108" r="4.5" fill="#FAF9F5" data-page-node-id="5Thei6ni1hoQ73B0aS7pkT"></circle>
-                </g>
-              </g>
-            </g>
-            <rect x="42" y="30" width="220" height="186" rx="30" fill="rgba(244,248,244,.20)" stroke="rgba(40,52,54,.55)" stroke-width="2.6" data-page-node-id="vsF52P87ZZWE6YmvHaNqB5"></rect>
-            <path d="M66 196 L150 44 L176 44 L84 202 Z" fill="rgba(255,255,255,.42)" data-page-node-id="0Eg04hyFYucfVU1U4oxrGy"></path>
-            <path d="M188 196 L236 116 L244 132 L200 200 Z" fill="rgba(255,255,255,.28)" data-page-node-id="biySXP9zJyV3rAIkx7SZrb"></path>
-            <path d="M54 186 Q152 172 250 186" stroke="rgba(40,52,54,.25)" stroke-width="2" stroke-dasharray="5 7" data-page-node-id="gtQtoVXdEFQkeAWCLxVOHY"></path>
-            <rect x="42" y="22" width="220" height="17" rx="8.5" fill="rgba(40,52,54,.14)" stroke="rgba(40,52,54,.5)" stroke-width="2.2" data-page-node-id="50AtpPfW2sux9bSWLJLLPz"></rect>
-            <path d="M52 30.5 H252" stroke="rgba(40,52,54,.6)" stroke-width="2" stroke-dasharray="4 4" data-page-node-id="UqPDg59zfJVzzWFKvRH4Yq"></path>
-            <g class="zipper-pull" data-page-node-id="FkZjbcAjfkftLv4Ydq7KDz">
-              <circle cx="238" cy="46" r="7.5" fill="none" stroke="rgba(40,52,54,.72)" stroke-width="2.6" data-page-node-id="Q0XB20LGsceK1GV9rtVkmP"></circle>
-              <path d="M238 39 L238 32" stroke="rgba(40,52,54,.72)" stroke-width="2.6" stroke-linecap="round" data-page-node-id="xSvzjVSTxZuPrVylreThpt"></path>
-            </g>
-          </svg>
-        </span>
-      
-    </span></button>
+<main class="scene">
+  <div class="byline">
+    <svg viewBox="0 0 60 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 25c7-4 16 3 24-1 9-4 13 3 24-2M18 31c10 3 16-2 23 0"/>
+      <path d="M14 17q7-10 18-8l8-6-1 8 6 4-11-1Q26 20 14 17Z"/>
+      <circle cx="21" cy="14" r="1.1" fill="currentColor" stroke="none"/>
+    </svg>
+    Victor Ye
   </div>
 
-  <!-- ===== 文字 ===== -->
-  <header class="title-block" data-page-node-id="fbWe3lBzGu4mtII8a58A1V">
-    <div class="cn-title" data-page-node-id="title-cn">
-      <img class="glyph g1" src="assets/title-su.png" alt="素" draggable="false" data-page-node-id="glyph-su" style="width: 112px; height: 173px;">
-      <img class="glyph g2" src="assets/title-shui.png" alt="水" draggable="false" data-page-node-id="glyph-shui" style="width: 120px; height: 175px;">
-    </div>
-    <div class="title-rule" data-page-node-id="UTf3ATM5jR8DCoU23Kohbd"></div>
-    <p class="en" data-page-node-id="hPOQ0AHVeRo2hyKYpHJJAV"><b data-page-node-id="DxnijPhD95g0SiIaCysH7m"><span class="ltr" style="--i: 0;">S</span><span class="ltr" style="--i: 1;">t</span><span class="ltr" style="--i: 2;">i</span><span class="ltr" style="--i: 3;">l</span><span class="ltr" style="--i: 4;">l</span> <span class="ltr" style="--i: 5;">w</span><span class="ltr" style="--i: 6;">a</span><span class="ltr" style="--i: 7;">t</span><span class="ltr" style="--i: 8;">e</span><span class="ltr" style="--i: 9;">r</span><span class="ltr" style="--i: 10;">s</span> <span class="ltr" style="--i: 11;">f</span><span class="ltr" style="--i: 12;">l</span><span class="ltr" style="--i: 13;">o</span><span class="ltr" style="--i: 14;">w</span><span class="ltr" style="--i: 15;">.</span></b><br data-page-node-id="6jDr5MK1hSJ76Fr6p3EGkZ"><span class="ltr" style="--i: 16;">F</span><span class="ltr" style="--i: 17;">i</span><span class="ltr" style="--i: 18;">n</span><span class="ltr" style="--i: 19;">d</span> <span class="ltr" style="--i: 20;">m</span><span class="ltr" style="--i: 21;">y</span><span class="ltr" style="--i: 22;">s</span><span class="ltr" style="--i: 23;">e</span><span class="ltr" style="--i: 24;">l</span><span class="ltr" style="--i: 25;">f</span> <span class="ltr" style="--i: 26;">i</span><span class="ltr" style="--i: 27;">n</span> <span class="ltr" style="--i: 28;">t</span><span class="ltr" style="--i: 29;">h</span><span class="ltr" style="--i: 30;">e</span> <span class="ltr" style="--i: 31;">t</span><span class="ltr" style="--i: 32;">r</span><span class="ltr" style="--i: 33;">a</span><span class="ltr" style="--i: 34;">c</span><span class="ltr" style="--i: 35;">e</span><span class="ltr" style="--i: 36;">.</span></p>
+  <header class="title-block">
+    <h1 class="cn-title" aria-label="素水" id="home-title">
+      <img class="glyph g1" src="assets/title-su.png" alt="素" draggable="false">
+      <img class="glyph g2" src="assets/title-shui.png" alt="水" draggable="false">
+    </h1>
+    <p class="verse" lang="en">Still waters flow.<br>Find myself in the trace.</p>
   </header>
 
-  <!-- ===== 署名 ===== -->
-  <footer class="signature" data-page-node-id="a3TgGpZPPC3v6tyRuqOTjc">
-    <div class="sig-text" data-page-node-id="NX8AIih8qvqwyHvgZ1wd4J">
-      <div class="name" data-page-node-id="OpnoMoo9nmkG3fYMeoftB8">Victor Ye</div>
-      <div class="date" data-page-node-id="Gc20W4wzQy3V4O7uyegUXx" style="font-weight: 700;">LAST UPDATED — SEPTEMBER 2026</div>
-    </div>
-    
-  </footer>
+  <div class="water" aria-hidden="true"></div>
+  <canvas id="lake" aria-hidden="true"></canvas>
+  <button type="button" class="hotspot" id="gull-spot" aria-label="让海鸥振翅飞起"></button>
+  <span class="note portrait-note" aria-hidden="true">About
+    <svg viewBox="0 0 56 31"><path d="M53 2Q49 21 7 25M15 16L5 25L17 28"/></svg>
+  </span>
+  <button class="hotspot" id="fisher-spot" aria-label="关于我 About" aria-haspopup="dialog">
+    <img id="fisher-img" src="assets/fisher.png" alt="垂钓的人" draggable="false">
+  </button>
+  <button class="hotspot" id="ripple-spot" aria-label="足迹 Trace">
+    <span class="note" aria-hidden="true">Trace
+      <svg viewBox="0 0 56 31"><path d="M3 3Q15 25 49 23M41 16L51 23L42 28"/></svg>
+    </span>
+  </button>
+  <button class="hotspot" id="pouch-spot" aria-label="项目 Projects">
+    <svg class="pouch" viewBox="0 0 160 140" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="cards">
+        <path fill="#f7f5ee" d="M26 47L105 31l14 64-81 18z"/>
+        <path fill="#fffef8" d="M49 32l86 12-8 66-85-12z"/>
+        <path fill="#fdfbf5" d="M38 42q35-3 83-2l2 67-83 1z"/>
+        <path stroke-width="1.6" d="M46 49l68-1 .5 43-67 1z"/>
+        <path d="M47 83q11-7 23-20l21 23m-9-11 11-8 21 16"/>
+        <circle cx="99" cy="59" r="4" fill="currentColor"/>
+        <path d="M70 100l23-1" stroke-width="1.4"/>
+      </g>
+      <path d="M10 21Q15 66 13 106Q13 122 27 124Q88 127 139 123Q151 122 150 105L150 20" fill="#e3e7e3" fill-opacity=".24"/>
+      <path d="M10 21Q3 14 11 11L149 10Q157 15 150 20Z" fill="#ecece5"/>
+      <path d="M13 16l133-1M20 109q8 10 120 5" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <path d="M80 10Q76 0 82 2Q87 5 82 10M139 16l-2 11m-1-1q-8 10 0 11 6 0 3-10z"/>
+      <path d="M21 69l15-36m-9 45 6-14m92 40 14-33" stroke="white" stroke-width="4" opacity=".85"/>
+    </svg>
+    <span class="note" aria-hidden="true">Projects
+      <svg viewBox="0 0 56 31"><path d="M3 5Q15 26 49 20M40 14L51 20L43 27"/></svg>
+    </span>
+  </button>
+  <footer class="signature"><time datetime="2026-12">Last updated &nbsp;·&nbsp; December 2026</time></footer>
+</main>
 
-</div>
 
 <!-- ===== About 浮窗 ===== -->
-<div id="about-overlay" role="dialog" aria-modal="true" aria-label="About" data-page-node-id="Pw61MIUIUYtiqfWQC7ZMd7">
-  <div class="about-card" data-page-node-id="7vybMG0GAPzL7JOwYxyvYf">
-    <span class="tape about-tape" style="left:44px;top:-13px;width:104px;height:30px;transform:rotate(-5deg)" data-page-node-id="tB1kMqh7Yg9BtvtGI7SInZ"></span>
-    <span class="tape about-tape" style="right:60px;top:-11px;width:84px;height:28px;transform:rotate(4deg)" data-page-node-id="aeAEY6eRJpcg8HdJ5It3Md"></span>
-    <button class="about-close" id="about-close" aria-label="关闭" data-page-node-id="MmbABwVqWme6RMsi3OO13x">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" data-page-node-id="fVz9CIisXhlZkQHUMMahcT"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-page-node-id="HBf8eHK6pLdayAD9mINHO3"></path></svg>
+<div id="about-overlay" role="dialog" aria-modal="true" aria-label="About">
+  <div class="about-card">
+    <span class="tape about-tape" style="left:44px;top:-13px;width:104px;height:30px;transform:rotate(-5deg)"></span>
+    <span class="tape about-tape" style="right:60px;top:-11px;width:84px;height:28px;transform:rotate(4deg)"></span>
+    <button class="about-close" id="about-close" aria-label="关闭">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
     </button>
-    <div class="about-left" data-page-node-id="wKr2tFpmzhgCUFXMRI5SLs">
-      <div class="about-kicker" data-page-node-id="cLngtwWZF2GvXQfkRzQUGf">About｜我是谁</div>
-      <h2 class="about-name" data-page-node-id="WOBEOtBvneqF4IXriRVXa6">叶子洋<span class="en" data-page-node-id="ii3L4JsAmESCkCBtwHI8WU">Victor Ye</span></h2>
-      <p class="about-p" data-page-node-id="SYKqFWRWYPgb9VynPAB2S7">南开大学<strong data-page-node-id="l1wNaI6NFTTcNaAoa1jaKu">PPE 专业</strong>大三在读。</p>
-      <p class="about-p" data-page-node-id="hGZ4ujsK7W5lqXog6s3BSN">喜欢做一些能发挥创意的事情：策划项目、拍照、写东西，对新的问题和新的事物保持好奇。</p>
-      <p class="about-p" data-page-node-id="X0qY1oCZP9SMKdEqMQkMTb">想做一个<strong data-page-node-id="ZHMb25VFbTfCSFWev2vul9">"厚脸皮"的理想主义者</strong>。</p>
-      <div class="info-grid" data-page-node-id="jUBFlhM4hhchnPuLFBt3jx">
-        <div class="info-row" data-page-node-id="1j4qeZ2FEQHmyOoHs8w1BF"><span class="k" data-page-node-id="JtFK9zCLKac6NWyfcpSGnA">Major</span><span class="dots" data-page-node-id="Saj5ASuuRuUCaArLORNikp"></span><span class="v" data-page-node-id="tRY3TA2jENEZvR53EMsz9B">PPE</span></div>
-        <div class="info-row" data-page-node-id="O9jlwQfn7PctPjz843CCFP"><span class="k" data-page-node-id="F7RDDgzDOvgt1C9jcT2FHi">University</span><span class="dots" data-page-node-id="dcv1zkdEr2TotUstD9wzG3"></span><span class="v" data-page-node-id="z1CTgEbKDTVL8pePRqFyLx">Nankai University</span></div>
-        <div class="info-row" data-page-node-id="7zISy9Bu1PfGFd2pFA263n"><span class="k" data-page-node-id="HnPZLEAelZJLMB2KCeb31C">MBTI</span><span class="dots" data-page-node-id="eaKlVlHrb57LEgAgk1Drd3"></span><span class="v" data-page-node-id="KuTRxMR214iTNJT2gemFat">INFJ</span></div>
+    <div class="about-left">
+      <div class="about-kicker">About｜我是谁</div>
+      <h2 class="about-name">叶子洋<span class="en">Victor Ye</span></h2>
+      <p class="about-p">南开大学<strong>PPE 专业</strong>大三在读。</p>
+      <p class="about-p">喜欢做一些能发挥创意的事情：策划项目、拍照、写东西，对新的问题和新的事物保持好奇。</p>
+      <p class="about-p">想做一个<strong>"厚脸皮"的理想主义者</strong>。</p>
+      <div class="info-grid">
+        <div class="info-row"><span class="k">Major</span><span class="dots"></span><span class="v">PPE</span></div>
+        <div class="info-row"><span class="k">University</span><span class="dots"></span><span class="v">Nankai University</span></div>
+        <div class="info-row"><span class="k">MBTI</span><span class="dots"></span><span class="v">INFJ</span></div>
       </div>
     </div>
-    <div class="about-right" data-page-node-id="eHfJTVDGXiSHnhAbsGztUU">
-      <div class="about-kicker" data-page-node-id="hOL229rEE091HGXZUZs70t">Photos</div>
-      <div class="photo-stack" id="photo-stack" title="点击切换照片" data-page-node-id="Kv9JJS671eFAb6gpDibYNQ">
-        <div class="photo" data-i="0" data-page-node-id="GMNXAXg3oZJQy1M3yVVGlg" style="transform: rotate(-6deg) translate(-14px, 4px) scale(0.97); opacity: 1; z-index: 1;">
-          <div class="fill" data-page-node-id="lk7bUY9ujJ0HTQ9K18Uw0X"><img data-page-node-id="DMGoOOygO95rARDjbJ35Aq" src="assets/photo-1.jpg" alt="渔港边" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
-          <div class="cap" data-page-node-id="Zh2DMdcSB6uV75pnFSHOD7">No. 01</div>
+    <div class="about-right">
+      <div class="about-kicker">Photos</div>
+      <div class="photo-stack" id="photo-stack" title="点击切换照片">
+        <div class="photo" data-i="0" style="transform: rotate(-6deg) translate(-14px, 4px) scale(0.97); opacity: 1; z-index: 1;">
+          <div class="fill"><img src="assets/photo-1.jpg" alt="渔港边" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div class="cap">No. 01</div>
         </div>
-        <div class="photo" data-i="1" data-page-node-id="oUkzIGLilTUzeYKxr6IVe2" style="transform: rotate(2.5deg) scale(0.97); opacity: 1; z-index: 2;">
-          <div class="fill" data-page-node-id="QRRUTpHoF9HPLzVFgHtv0f"><img data-page-node-id="xKNov08fKQzEdJyPr9t1ju" src="assets/photo-2.jpg" alt="掌心的贝壳" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
-          <div class="cap" data-page-node-id="HUxAcVKTWi2OSiG6xXsBVb">No. 02</div>
+        <div class="photo" data-i="1" style="transform: rotate(2.5deg) scale(0.97); opacity: 1; z-index: 2;">
+          <div class="fill"><img src="assets/photo-2.jpg" alt="掌心的贝壳" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div class="cap">No. 02</div>
         </div>
-        <div class="photo p-top" data-i="2" data-page-node-id="WEr9Ew950LavaWHDDrubrA" style="transform: rotate(8deg) translate(12px, -2px) scale(1); opacity: 1; z-index: 3;">
-          <div class="fill" data-page-node-id="54EHHzBb9W3jaXV4ZVdaoU"><img data-page-node-id="p8iTrZIlHp2A3F9CzLeuYQ" src="assets/photo-3.jpg" alt="车窗外" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
-          <div class="cap" data-page-node-id="sDcRXKUWPeljHXSW1C1VvU">No. 03</div>
+        <div class="photo p-top" data-i="2" style="transform: rotate(8deg) translate(12px, -2px) scale(1); opacity: 1; z-index: 3;">
+          <div class="fill"><img src="assets/photo-3.jpg" alt="车窗外" style="margin:0;padding:0;box-sizing:border-box;animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.15s !important;-webkit-user-drag:none !important;width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div class="cap">No. 03</div>
         </div>
       </div>
-      <div class="photo-stack-hint" data-page-node-id="gSEsj6YhXy620F8cradV1B">点击切换照片</div>
+      <div class="photo-stack-hint">点击切换照片</div>
     </div>
   </div>
 </div>
 
 <!-- ===== 分页：TRACE（足迹） ===== -->
-<div class="subpage" id="page-trace" data-page-node-id="2Lq5u6tKafWOlE0aiH3Kgh">
+<div class="subpage" id="page-trace">
+  <div class="trace-surface" aria-hidden="true">
+    <div class="far-bank"></div>
+    <svg class="returning-birds" viewBox="0 0 132 73" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="2" d="M45 19Q55 17 64 25Q66 11 79 6"/>
+      <path stroke-width="1.65" d="M92 34Q102 33 108 40Q112 31 122 31M8 45Q15 42 22 47Q24 39 31 37"/>
+    </svg>
+    <div class="willow"></div>
+    <div class="wake willow-leaf"></div>
+    <div class="wake paper-boat"></div>
+  </div>
+  <div class="wave-camera" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="trace-scroll">
 
     <section class="trace-sec" id="trace-poetry">
@@ -1095,13 +563,14 @@ body.page-mode .scene{
       <div class="poem-row">
         <div class="poem-clip">
           <span class="tape trace-tape" aria-hidden="true"></span>
-          <img src="assets/poem-tianjin.jpg" alt="《天津诗人》2026 夏之卷内页：《四月的谎言》《午后》" loading="lazy">
+          <img src="assets/poem-tianjin.jpg" width="1308" height="1920" alt="《天津诗人》2026 夏之卷内页：《四月的谎言》《午后》" loading="lazy">
         </div>
         <p class="poem-note">诗作《四月的谎言》《午后》。<br>发表于《天津诗人》2026 夏之卷。</p>
       </div>
     </section>
 
     <div class="trace-divider" aria-hidden="true">
+      <div class="wake paper-boat"></div>
       <svg viewBox="0 0 400 14" preserveAspectRatio="none">
         <path d="M0 7 C 40 2, 80 11, 130 7 S 230 3, 290 8 S 360 10, 400 6"
               stroke="rgba(58,54,44,.3)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
@@ -1121,9 +590,45 @@ body.page-mode .scene{
     </section>
 
   </div>
-  <button class="back" data-back="" data-page-node-id="WuFJG1DBt4nkDhIFvs5DVS">← Back to the water</button>
+  <button class="back" data-back="">← Back to the water</button>
 </div>
-<div class="subpage" id="page-projects" data-page-node-id="X0ySFtEDr5QmAfprzXWJqz">
+<div class="subpage" id="page-projects">
+  <div class="underwater" aria-hidden="true">
+    <div class="water-light"></div>
+    <div class="riverbed"></div>
+    <svg class="shoal" viewBox="0 0 232 178" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <!-- 与首页画布上的小鱼共用轮廓比例 -->
+        <g id="river-fish" stroke-width="1.55">
+          <path d="M-19 0C-11-5-2-14 16-7Q26-3 28 0C15 12 1 11-19 0Q-25-6-34-7L-31 0-34 7Q-25 6-19 0Z"/>
+          <path d="M11-7Q6 0 11 7M-7-7L0-13 5-9" stroke-width="1.25"/>
+          <circle cx="18" cy="-1" r="1.5" fill="currentColor" stroke="none"/>
+        </g>
+        <g id="air-dot" stroke-width="1.15">
+          <path d="M-1-6Q5-7 6-1C7 4 3 7-1 6Q-7 5-6-1T0-6"/>
+          <path d="M-3.6-1Q-3-3-1-3.6" stroke="#fffff9" stroke-width="1.9"/>
+        </g>
+      </defs>
+      <g class="glide">
+        <use href="#river-fish" transform="translate(139 91) rotate(-13) scale(1.26)"/>
+        <use href="#river-fish" transform="translate(63 131) rotate(-4) scale(.81)" opacity=".8"/>
+      </g>
+      <g class="air">
+        <use href="#air-dot" transform="translate(189 68) scale(.59)"/>
+        <use href="#air-dot" transform="translate(201 42) scale(1.04)"/>
+        <use href="#air-dot" transform="translate(185 18) scale(.37)"/>
+      </g>
+    </svg>
+    <svg class="minnow" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <g class="glide">
+        <use href="#river-fish" transform="translate(101 81) rotate(14) scale(-1.23 1.23)"/>
+      </g>
+      <g class="air">
+        <use href="#air-dot" transform="translate(54 58) scale(.45)"/>
+        <use href="#air-dot" transform="translate(42 38) scale(.83)"/>
+      </g>
+    </svg>
+  </div>
   <div class="deck-area">
     <div class="deck" id="deck">
       <div class="card-slot" data-i="0">
@@ -1155,136 +660,38 @@ body.page-mode .scene{
   </div>
 </div>
 
-<!-- ===== 小设置 ===== -->
-
-<!-- 撕纸毛边滤镜 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-page-node-id="DvFSPF3KjlD9QI1ieWYa4u">
-  <defs data-page-node-id="HXCjcYrFvzvEhkohVA7oLg">
-    <filter id="roughEdge" x="-8%" y="-8%" width="116%" height="116%" data-page-node-id="CQ4SllKnNuZXIsSTaVvC1X">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="n" data-page-node-id="jhziiNEkE6RFA7hkFuVoM9"></feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" data-page-node-id="TSZmGpIP1iBsq2eUJQh49b"></feDisplacementMap>
-    </filter>
-    <filter id="softBlur" x="-60%" y="-60%" width="220%" height="220%" data-page-node-id="softblur">
-      <feGaussianBlur stdDeviation="13" data-page-node-id="softblur-g"></feGaussianBlur>
-    </filter>
-    <!-- 水渍：静止态水痕（中心极淡、边缘略深，模拟干涸后的颜料堆积） -->
-    <radialGradient id="stainFill" cx="50%" cy="52%" r="52%" data-page-node-id="fG3KPlUVTfgoQW2w1CCQHc">
-      <stop offset="0" stop-color="#748D90" stop-opacity=".045" data-page-node-id="dnTE2B3MTCvSQeKXZyCgVK"></stop>
-      <stop offset="60%" stop-color="#748D90" stop-opacity=".065" data-page-node-id="VFv9VtivwCXa4QIxndZ5Oi"></stop>
-      <stop offset="87%" stop-color="#677F86" stop-opacity=".15" data-page-node-id="E8SieKp2HdLaAHpL7SXumQ"></stop>
-      <stop offset="100%" stop-color="#677F86" stop-opacity=".035" data-page-node-id="OZNhU2Y7bW1C4qk5RHAgRt"></stop>
-    </radialGradient>
-    <!-- 水渍：点亮态水光 -->
-    <radialGradient id="stainGlow" cx="50%" cy="52%" r="52%" data-page-node-id="lX4qWqiOELpIQxHkOOHcZC">
-      <stop offset="0" stop-color="#A9D6E0" stop-opacity=".10" data-page-node-id="Pp393x0Z0MwuFHWEv20TVb"></stop>
-      <stop offset="58%" stop-color="#8CC2D2" stop-opacity=".24" data-page-node-id="3IGhN1Rr9ZW6IvCfLLdUsA"></stop>
-      <stop offset="88%" stop-color="#5E93AA" stop-opacity=".40" data-page-node-id="igJTzM6gLVRVjjhi3nyveH"></stop>
-      <stop offset="100%" stop-color="#5E93AA" stop-opacity=".08" data-page-node-id="HNoCFVHpcRgBCmz1cEGT7Y"></stop>
-    </radialGradient>
-    <filter id="roughCard" x="-4%" y="-4%" width="108%" height="108%" data-page-node-id="yuDuWoXFsxElAQjw1n1IyW">
-      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="4" seed="3" result="n" data-page-node-id="mnHFdU4mERRUfI2t4iAtnN"></feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" data-page-node-id="epAfYx4AERM05lx4j1Xh6I"></feDisplacementMap>
+<!-- 纸张边缘 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="roughCard" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="4" seed="3" result="n"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7"></feDisplacementMap>
     </filter>
   </defs>
 </svg>
 
 <script>
-/* ===== 英文副标题：拆成独立字母，鼠标经过时依次波动 ===== */
-document.querySelectorAll('.title-block .en').forEach(el => {
-  let idx = 0;
-  const split = node => {
-    [...node.childNodes].forEach(n => {
-      if(n.nodeType === 3){                       // 文本节点 → 逐字母包 span
-        const frag = document.createDocumentFragment();
-        [...n.textContent].forEach(ch => {
-          if(ch.trim() === ''){ frag.appendChild(document.createTextNode(ch)); return; }
-          const s = document.createElement('span');
-          s.className = 'ltr';
-          s.textContent = ch;
-          s.style.setProperty('--i', idx++);
-          frag.appendChild(s);
-        });
-        n.replaceWith(frag);
-      }else if(n.nodeType === 1 && n.tagName !== 'BR'){
-        split(n);                                  // 保留 <b> 等结构
-      }
-    });
-  };
-  split(el);
-});
-const art = document.querySelector('.art');
-const lineLayer = document.getElementById('line-layer');
-const lineMain = document.getElementById('line-main');
-const lineDeep = document.getElementById('line-deep');
-const fisherImg = document.getElementById('fisher-img');
-const rippleSpot = document.getElementById('ripple-spot');
-const pouchSpot = document.getElementById('pouch-spot');
-/* 竿尖在垂钓者素材内的相对坐标（裁切透明后实测） */
-const TIP = { x: 0.006, y: 0.2524 };
-
-[['stroke', 'rgba(40,36,28,.72)'], ['stroke-width', '1.5'], ['stroke-linecap', 'round'], ['fill', 'none']]
-  .forEach(([k, v]) => lineMain.setAttribute(k, v));
-[['stroke', 'rgba(40,36,28,.30)'], ['stroke-width', '1.5'], ['stroke-linecap', 'round'], ['fill', 'none'], ['stroke-dasharray', '1 7']]
-  .forEach(([k, v]) => lineDeep.setAttribute(k, v));
-
-let lastVB = '';
-function drawLine(){
-  const a = art.getBoundingClientRect();
-  if(!a.width) return;
-  const vb = '0 0 ' + a.width.toFixed(1) + ' ' + a.height.toFixed(1);
-  if(vb !== lastVB){ lineLayer.setAttribute('viewBox', vb); lastVB = vb; }
-
-  /* 端点一：竿尖（随呼吸/漂浮实时同步） */
-  const f = fisherImg.getBoundingClientRect();
-  const tipX = f.left - a.left + f.width  * TIP.x;
-  const tipY = f.top  - a.top  + f.height * TIP.y;
-
-  /* 端点二：涟漪圆心 */
-  const r = rippleSpot.getBoundingClientRect();
-  const rx = r.left - a.left + r.width  / 2;
-  const ry = r.top  - a.top  + r.height * 0.5;
-
-  /* 水面上方的一小段自然垂坠 */
-  const sag = Math.abs(rx - tipX) * 0.15 + 9;
-  lineMain.setAttribute('d',
-    `M${tipX.toFixed(1)} ${tipY.toFixed(1)} Q${((tipX + rx) / 2).toFixed(1)} ${(Math.max(tipY, ry) + sag).toFixed(1)} ${rx.toFixed(1)} ${ry.toFixed(1)}`);
-
-  /* 水下虚线：连到小包提手处 */
-  const p = pouchSpot.getBoundingClientRect();
-  const px = p.left - a.left + p.width  * 0.5;
-  const py = p.top  - a.top  + p.height * 0.07;
-  lineDeep.setAttribute('d',
-    `M${rx.toFixed(1)} ${ry.toFixed(1)} Q${rx.toFixed(1)} ${((ry + py) / 2).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`);
-}
-(function loop(){ drawLine(); requestAnimationFrame(loop); })();
-addEventListener('resize', drawLine);
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawLine);
-fisherImg.addEventListener('load', drawLine);
-
-/* ===== 标题「素」「水」：静止时不动，鼠标经过-拉伸，点击-弹动 ===== */
-document.querySelectorAll('.cn-title .glyph').forEach(el => {
-  const play = cls => {
-    el.classList.remove('jelly', 'boing');
-    void el.offsetWidth;            // 强制重排以重启动画
-    el.classList.add(cls);
-  };
-  el.addEventListener('mouseenter', () => play('jelly'));
-  el.addEventListener('focus', () => play('jelly'));
-  el.addEventListener('click', () => play('boing'));
-  el.addEventListener('animationend', () => el.classList.remove('jelly', 'boing'));
-});
-
-/* ===== About 浮窗 ===== */
 const overlay = document.getElementById('about-overlay');
+const homeScene = document.querySelector('.scene');
+let aboutTrigger;
 /* About 是模态浮窗（不是分页）：打开时让常驻导航淡出，避免与浮窗右上角关闭键打架 */
 function openAbout(){
+  aboutTrigger = document.activeElement;
+  resetDeparture();
+  document.querySelector('.subpage.open')?.classList.remove('open','sinking');
+  document.body.classList.remove('page-mode');
+  homeScene.inert = true;
   overlay.classList.add('open');
   document.body.classList.add('modal-open');
+  document.getElementById('about-close').focus({preventScroll:true});
   setNav('about');
 }
 function closeAbout(){
+  if (!overlay.classList.contains('open')) return;
   overlay.classList.remove('open');
   document.body.classList.remove('modal-open');
+  homeScene.inert = false;
+  aboutTrigger?.focus({preventScroll:true});
   setNav('home');
 }
 document.getElementById('fisher-spot').addEventListener('click', openAbout);
@@ -1293,74 +700,47 @@ overlay.addEventListener('click', e => { if(e.target === overlay) closeAbout(); 
 addEventListener('keydown', e => { if(e.key === 'Escape') closeAbout(); });
 
 /* ===== 导航 ===== */
-const navLinks = document.querySelectorAll('.nav a');
+const navLinks = document.querySelectorAll('.nav button');
 function setNav(key){
-  navLinks.forEach(a => a.classList.toggle('current', a.dataset.nav === key));
-}
-
-/* ===== 水渍 ↔ 导航联动 =====
-   场景元素 ↔ 导航项一一对应；任意一端悬停，另一端同步点亮，
-   点击时水渍再荡开一圈（.burst），与页面转场的波纹叠加。 */
-const SPOT_OF = { about:'fisher-spot', trace:'ripple-spot', projects:'pouch-spot' };
-const KEY_OF  = { 'fisher-spot':'about', 'ripple-spot':'trace', 'pouch-spot':'projects' };
-
-function setLit(key, on){
-  const a = document.querySelector('.nav a[data-nav="' + key + '"]');
-  if(a) a.classList.toggle('lit', on);
-  const s = document.getElementById(SPOT_OF[key]);
-  if(s) s.classList.toggle('lit', on);
-}
-/* 由场景元素触发：水渍发亮 + 对应导航文字底部发亮 */
-Object.keys(KEY_OF).forEach(id => {
-  const el = document.getElementById(id);
-  if(!el) return;
-  const key = KEY_OF[id];
-  const on  = () => setLit(key, true);
-  const off = () => setLit(key, false);
-  el.addEventListener('mouseenter', on);
-  el.addEventListener('mouseleave', off);
-  el.addEventListener('focus', on);
-  el.addEventListener('blur', off);
-  /* 点击：水渍荡开一圈（在既有转场之上叠加一层） */
-  el.addEventListener('click', () => {
-    const st = el.querySelector('.stain');
-    if(!st) return;
-    st.classList.remove('burst');
-    void st.offsetWidth;                 // 强制重排以重启动画
-    st.classList.add('burst');
-    setTimeout(() => st.classList.remove('burst'), 1000);
+  navLinks.forEach(a => {
+    const current = a.dataset.nav === key;
+    a.classList.toggle('current', current);
+    if(current) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   });
-});
-/* 由导航触发：反向点亮场景里的水渍 */
-navLinks.forEach(a => {
-  const id = SPOT_OF[a.dataset.nav];
-  if(!id) return;
-  a.addEventListener('mouseenter', () => setLit(a.dataset.nav, true));
-  a.addEventListener('mouseleave', () => setLit(a.dataset.nav, false));
-  a.addEventListener('focus', () => setLit(a.dataset.nav, true));
-  a.addEventListener('blur',  () => setLit(a.dataset.nav, false));
+}
+
+const SPOT_OF = { home:'home-title', about:'fisher-spot', trace:'ripple-spot', projects:'pouch-spot' };
+navLinks.forEach(link => {
+  const spot = document.getElementById(SPOT_OF[link.dataset.nav]);
+  const pair = [link, spot];
+  let hovered = false;
+  function highlight() {
+    const on = hovered || pair.some(el => el.matches(':focus-visible'));
+    for (const el of pair) el.classList.toggle('lit', on);
+  }
+  for (const el of pair) {
+    el.addEventListener('pointerenter', event => {
+      hovered = event.pointerType !== 'touch';
+      highlight();
+    });
+    const release = () => { hovered = false; highlight(); };
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('focus', highlight);
+    el.addEventListener('blur', highlight);
+  }
 });
 navLinks.forEach(a => {
   a.addEventListener('click', () => {
     const k = a.dataset.nav;
-    setNav(k);
-    /* 从导航项下方落水，涟漪就从被点的那个词荡开 */
-    const r = a.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.bottom + 8;
     if(k === 'home'){
       closeAbout();
       backToWater();
     }
-    if(k === 'about'){ backToWater(); openAbout(); }
-    if(k === 'projects'){
-      openProjects();
-      if(!document.getElementById('page-projects').classList.contains('open'))
-        gotoPage('page-projects', cx, cy, layoutDeck);
-    }
-    if(k === 'trace'){
-      if(!document.getElementById('page-trace').classList.contains('open'))
-        gotoPage('page-trace', cx, cy);
-    }
+    if(k === 'about') openAbout();
+    if(k === 'projects') enterProjects();
+    if(k === 'trace') enterTrace();
   });
 });
 
@@ -1417,77 +797,88 @@ stack.addEventListener('click', () => {
 });
 
 /* ===== 分页跳转（涟漪扩散转场） ===== */
-/* ===== 水滴入湖 · 分页转场 =====
-   在 (cx,cy) 投下一颗水珠 → 溅起几点水花 → 四圈涟漪层层外扩 → 一层水膜荡满全屏，
-   新页面在水膜中浮现。全程约 1.2s，余波荡到 1.4s。落点取触发元素中心，
-   所以从水下的小包点进去，就是从那个位置荡开。 */
-function droplet(cx, cy){
-  const maxR = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.1;
-  const stage = document.createElement('div');
-  stage.className = 'drop-stage';
-  const put = (cls, size, delay, vars) => {
-    const el = document.createElement('div');
-    el.className = cls;
-    el.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;'
-      + (size ? 'width:' + size + 'px;height:' + size + 'px;' : '')
-      + 'animation-delay:' + delay + 's;' + (vars || '');
-    stage.appendChild(el);
-  };
-  put('drop-core', 0, 0);
-  /* 触水溅起三点水花，朝上散成八字 */
-  [[-1,-1],[1,-1],[0,-1.4]].forEach((d, i) => {
-    put('drop-spray', 0, 0.37 + i * 0.02,
-        '--sx:' + (d[0] * 27) + 'px;--sy:' + (d[1] * 21) + 'px;');
-  });
-  /* 四圈涟漪：越晚出发的圈越小越淡，形成消散的波列 */
-  [1, .82, .66, .5].forEach((k, i) => {
-    put('drop-ring', maxR * 2 * k, 0.26 + i * 0.09, '--ra:' + (0.48 - i * 0.1).toFixed(2) + ';');
-  });
-  put('drop-flood', maxR * 2, 0.3);
-  document.body.appendChild(stage);
-  setTimeout(() => stage.remove(), 1650);
+// 首页的推进镜头以实际画面为准。两个入口（导航和画中热区）共用同一个落点。
+const tracePage = document.getElementById('page-trace');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let arrival;
+function resetDeparture(){
+  clearTimeout(arrival);
+  document.querySelector('.subpage.sinking')?.classList.remove('sinking');
 }
-
-function gotoPage(id, cx, cy, after){
-  droplet(cx, cy);
-  setTimeout(() => document.body.classList.add('page-mode'), 420);  /* 首页场景沉入水下 */
-  setTimeout(() => {
-    /* 分页之间互斥：水膜荡开的瞬间把其他分页收掉，避免两页叠着 */
-    document.querySelectorAll('.subpage.open').forEach(p => { if(p.id !== id) p.classList.remove('open'); });
-    document.getElementById(id).classList.add('open');
-    if(after) after();
-  }, 500);                                                          /* 新页面在水膜中浮现 */
+function aimAtWater(projects){
+  const stage = homeScene.getBoundingClientRect();
+  if (!stage.width || !stage.height) return false;
+  let x, y, zoom;
+  if (projects) {
+    const pouch = homeScene.querySelector('.pouch');
+    const box = pouch.getBoundingClientRect();
+    if (!pouch.clientWidth) return false;
+    x = (box.left + box.width / 2 - stage.left) / stage.width;
+    y = (box.top + box.height / 2 - stage.top) / stage.height;
+    zoom = Math.min(5.6, .8 * stage.width / pouch.clientWidth, .78 * stage.height / pouch.clientWidth);
+  } else {
+    // 鱼漂会跟着提竿漂移，沿用画布最后一帧的中心，避免点导航时镜头偏到右上角。
+    const point = homeWater.floatPosition();
+    x = point.x;
+    y = point.y;
+    zoom = 4.4;
+    tracePage.style.setProperty('--focus-x', x * 100 + '%');
+    tracePage.style.setProperty('--focus-y', y * 100 + '%');
+  }
+  homeScene.style.setProperty('--focus-x', x * 100 + '%');
+  homeScene.style.setProperty('--focus-y', y * 100 + '%');
+  homeScene.style.setProperty('--zoom', zoom);
+  return true;
 }
-
-/* 返回首页：分页沉下去，首页从水里升起来 */
-function backToWater(){
-  const cur = document.querySelector('.subpage.open');
-  if(!cur) return;
-  cur.classList.add('sinking');
-  setTimeout(() => {
-    cur.classList.remove('open', 'sinking');
-    document.body.classList.remove('page-mode');
-    droplet(innerWidth / 2, innerHeight * 0.46);
-    setNav('home');
-  }, 400);
+function gotoPage(next){
+  resetDeparture();
+  if (next.classList.contains('open')) return;
+  const projects = next === projectsPage;
+  const fromHome = !document.body.classList.contains('page-mode');
+  const zoom = fromHome && !reduceMotion.matches && aimAtWater(projects);
+  homeScene.inert = true;
+  document.querySelector('.subpage.open')?.classList.remove('open');
+  next.classList.toggle(projects ? 'from-pouch' : 'from-ripple', zoom);
+  document.body.classList.add('page-mode');
+  next.classList.add('open');
+  next.classList.remove('preparing');
+  if (projects) layoutDeck();
 }
-document.getElementById('ripple-spot').addEventListener('click', () => {
+// 只在准备进入时取诗页，给慢速连接留下镜头推进的时间。
+const poemImage = tracePage.querySelector('.poem-clip img');
+function prepareTrace(){
+  if (poemImage.loading !== 'eager') poemImage.loading = 'eager';
+}
+function enterTrace(){
   setNav('trace');
-  const r = document.getElementById('ripple-spot').getBoundingClientRect();
-  gotoPage('page-trace', r.left + r.width/2, r.top + r.height/2);
-});
-document.getElementById('pouch-spot').addEventListener('click', () => {
+  prepareTrace();
+  gotoPage(tracePage);
+}
+function enterProjects(){
   setNav('projects');
-  const r = document.getElementById('pouch-spot').getBoundingClientRect();
   openProjects();
-  gotoPage('page-projects', r.left + r.width/2, r.top + r.height/2, layoutDeck);
-});
-document.querySelectorAll('[data-back]').forEach(btn => {
-  btn.addEventListener('click', backToWater);
-});
+  gotoPage(projectsPage);
+}
+function backToWater(){
+  resetDeparture();
+  setNav('home');
+  const cur = document.querySelector('.subpage.open');
+  const restore = () => {
+    cur?.classList.remove('open', 'sinking');
+    document.body.classList.remove('page-mode');
+    homeScene.inert = false;
+    if (cur === tracePage) homeWater.ripple();
+  };
+  if (!cur || reduceMotion.matches) return restore();
+  cur.classList.add('sinking');
+  arrival = setTimeout(restore, 240);
+}
+document.getElementById('ripple-spot').addEventListener('click', enterTrace);
+document.getElementById('pouch-spot').addEventListener('click', enterProjects);
+document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', backToWater));
 
 /* ===== Projects：三张卡片成一摞，左右翻页 =====
-   卡片是独立页面，用 iframe 引入（保留卡内墨珠、素材浮窗等交互）。
+   卡片按访问顺序引入，素材浮窗与滚动位置保存在各自的 iframe 内。
    iframe 渲染尺寸固定在设计基准 1000×890，外层用 scale 适配视口 ——
    卡内版式基于容器查询(cqw)，所以缩放时是连续等比，不会跳版。
    窗口过窄时改为按视口实际尺寸渲染 + 卡内滚动，保证文字可读。 */
@@ -1495,31 +886,63 @@ const DECK_W = 1000, DECK_H = 890;
 const deck      = document.getElementById('deck');
 const deckSlots = [...deck.querySelectorAll('.card-slot')];
 const deckArea  = deck.parentElement;
-let deckCur = 0, deckReady = false;
+const projectsPage = document.getElementById('page-projects');
+let deckCur = 0;
+let requestedCard = 0;
 
+// 鼠标靠近入口或手指按下时开始载入。每张卡只创建一次文档。
+function loadCard(index){
+  const slot = deckSlots[index];
+  const frame = slot.querySelector('iframe');
+  if (frame.hasAttribute('src')) return;
+  frame.addEventListener('load', () => {
+    slot.classList.add('ready');
+    if (requestedCard === index) showCard(index);
+  }, { once:true });
+  frame.src = frame.dataset.src;
+}
 function openProjects(){
-  if(deckReady) return;
-  deckReady = true;
-  const load = i => {
-    const f = deckSlots[i].querySelector('iframe');
-    if(!f.src) f.src = f.dataset.src;
-  };
-  load(deckCur);                                   /* 先出当前这张 */
-  setTimeout(() => deckSlots.forEach((_, i) => load(i)), 1400);  /* 其余稍后补，首屏不卡 */
+  if (!projectsPage.classList.contains('open')) projectsPage.classList.add('preparing');
+  layoutDeck();
+  loadCard(deckCur);
+}
+function warmOnIntent(element, warm){
+  element.addEventListener('pointerenter', warm);
+  element.addEventListener('pointerdown', warm, {passive:true});
+  element.addEventListener('focus', warm);
+}
+warmOnIntent(document.querySelector('[data-nav="projects"]'), openProjects);
+warmOnIntent(document.getElementById('pouch-spot'), openProjects);
+warmOnIntent(document.querySelector('[data-nav="trace"]'), prepareTrace);
+warmOnIntent(document.getElementById('ripple-spot'), prepareTrace);
+
+function showCard(index){
+  requestedCard = index;
+  if (!deckSlots[index].classList.contains('ready')) {
+    deck.setAttribute('aria-busy','true');
+    loadCard(index);
+    return;
+  }
+  deck.removeAttribute('aria-busy');
+  deckCur = index;
+  applyDeck();
 }
 function applyDeck(){
   deckSlots.forEach((sl, i) => {
-    const rel = (i - deckCur + 3) % 3;
+    const rel = (i - deckCur + deckSlots.length) % deckSlots.length;
     sl.dataset.pos = rel;
+    sl.querySelector('iframe').inert = rel !== 0;
     sl.querySelector('.slot-shield').style.display = rel === 0 ? 'none' : 'block';
   });
 }
+function neighbor(step){
+  return (requestedCard + step + deckSlots.length) % deckSlots.length;
+}
 function deckGo(step){
-  deckCur = (deckCur + step + deckSlots.length) % deckSlots.length;
-  applyDeck();
+  showCard(neighbor(step));
 }
 function layoutDeck(){
-  if(!document.getElementById('page-projects').classList.contains('open')) return;
+  if(!projectsPage.matches('.preparing, .open')) return;
   /* 注意：clientWidth/Height 含 padding，必须扣掉才是真正可放卡片的内容区 */
   const cs = getComputedStyle(deckArea);
   const availW = deckArea.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -1530,30 +953,34 @@ function layoutDeck(){
   let w, h, s = 1;
   if(wide){
     /* 旋转会让包围盒变大、错位还会再往外占一点，都要预留，否则会顶到导航或出界 */
-    const ROT = 1.035, SPREAD_X = 74, SPREAD_Y = 48;
+    const ROT = 1.015, SPREAD_X = 68, SPREAD_Y = 18;
     s = Math.min(1,
       (availW - SPREAD_X) / (DECK_W * ROT),
       (availH - SPREAD_Y) / (DECK_H * ROT));
     w = DECK_W; h = DECK_H;
   }else{
     /* 窄屏：按视口实际尺寸渲染，卡内自动单栏，字号固定可读，可上下滚动 */
-    w = Math.round(availW); h = Math.round(availH);
+    w = Math.min(640, Math.round(availW)); h = Math.round(availH);
   }
   deck.style.width  = w + 'px';
   deck.style.height = h + 'px';
   deck.style.transform = wide ? 'scale(' + s + ')' : 'none';
+  projectsPage.style.setProperty('--bank', Math.round((deckArea.clientWidth - w * s) / 2) + 'px');
   deckSlots.forEach(sl => {
     sl.style.width  = w + 'px';
     sl.style.height = h + 'px';
   });
 }
-document.getElementById('deck-prev').addEventListener('click', () => deckGo(-1));
-document.getElementById('deck-next').addEventListener('click', () => deckGo(1));
+for (const [id,step] of [['deck-prev',-1],['deck-next',1]]) {
+  const arrow = document.getElementById(id);
+  warmOnIntent(arrow, () => loadCard(neighbor(step)));
+  arrow.addEventListener('click', () => deckGo(step));
+}
 /* 点旁边露出的卡片 → 直接翻到那张 */
 deckSlots.forEach((sl, i) => {
-  sl.querySelector('.slot-shield').addEventListener('click', () => {
-    deckCur = i; applyDeck();
-  });
+  const shield = sl.querySelector('.slot-shield');
+  warmOnIntent(shield, () => loadCard(i));
+  shield.addEventListener('click', () => showCard(i));
 });
 document.addEventListener('keydown', e => {
   if(!document.getElementById('page-projects').classList.contains('open')) return;
@@ -1562,11 +989,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', layoutDeck);
 applyDeck();
-
 </script>
-
-
-
-
-
-</body></html>
+<script src="assets/home.js"></script>
+</body>
+</html>

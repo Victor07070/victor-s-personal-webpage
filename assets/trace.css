@@ -1,0 +1,209 @@
+/* Trace · 同一片湖的水面。纸张本身留作天空和水的底色。 */
+#page-trace {
+  --shore: max(0px, calc(50vw - 324px));
+  gap: clamp(8px, 1.65vh, 18px);
+  overflow: hidden;
+  isolation: isolate;
+}
+#page-trace.open { animation: trace-enter .32s ease-out; }
+#page-trace.sinking { animation: trace-exit .24s ease-in forwards; }
+@keyframes trace-enter { from { opacity: 0; } }
+@keyframes trace-exit { to { opacity: 0; transform: translateY(8px); } }
+body:has(#page-trace.open) .scene { filter: none; transition: opacity .2s ease; }
+.trace-surface, .far-bank, .wave-camera {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.trace-surface {
+  color: #30302e;
+  background: linear-gradient(180deg, transparent 34%, rgb(53 53 52 / .024) 36%, rgb(53 53 52 / .052) 100%);
+}
+.far-bank {
+  background: url("trace-lake.svg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(to right, black 0%, black calc(var(--shore) * .79), transparent max(var(--shore), 12%), transparent calc(100% - max(var(--shore), 12%)), black calc(100% - var(--shore) * .79));
+}
+.willow {
+  position: absolute;
+  left: -1.4%;
+  top: -1%;
+  width: min(26vw, 44vh, 475px);
+  aspect-ratio: 420/425;
+  background: url("trace-willow.svg") center / contain no-repeat;
+  transform-origin: 14% 4%;
+  opacity: .86;
+}
+.returning-birds {
+  position: absolute;
+  width: clamp(78px, 8.2vw, 145px);
+  top: 17.5%;
+  right: 12.5%;
+  opacity: .78;
+}
+.wake {
+  position: absolute;
+  aspect-ratio: 2;
+  translate: -50% -50%;
+}
+.wake::before, .wake::after {
+  content: "";
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+}
+.wake::before {
+  inset: 30% 0;
+  background-image: url("trace-ring.svg");
+  opacity: .42;
+}
+.wake::after { inset: 0; }
+.willow-leaf {
+  width: min(29vw, 44vh, 470px);
+  left: clamp(10%, calc(var(--shore) * .47), 16%);
+  top: 72%;
+}
+.willow-leaf::after { background-image: url("trace-leaf.svg"); }
+.paper-boat {
+  width: min(30vw, 50vh, 510px);
+  left: calc(100% - clamp(12%, calc(var(--shore) * .54), 18%));
+  top: 64%;
+}
+.paper-boat::after { background-image: url("trace-boat.svg"); }
+
+/* 页眉和返回按钮留在滚动区外，通栏可以直接在水面滚动。 */
+.trace-scroll {
+  position: relative;
+  width: 100%;
+  margin-top: 55px;
+  padding: clamp(20px, calc(11vh - 55px), 57px) 24px 16px;
+  mask-image: linear-gradient(to bottom, transparent, black 12px, black calc(100% - 12px), transparent);
+}
+.trace-sec, .trace-divider { flex: none; }
+.trace-divider .wake { display: none; }
+#page-trace .back {
+  position: relative;
+  flex: none;
+  margin-bottom: max(clamp(12px, 2vh, 22px), env(safe-area-inset-bottom));
+  color: #464541;
+  background: rgb(253 252 248 / .62);
+  border-color: rgb(42 42 38 / .22);
+}
+#page-trace .back:hover { background: #fdfcf8; }
+#page-trace .poem-note { color: #53514c; }
+#page-trace .else-link:hover::after { background: currentColor; box-shadow: none; }
+@media (min-width: 761px) {
+  .poem-clip { width: clamp(340px, calc(57vh - 84px), 398px); }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .paper-boat { top: 72%; }
+  .willow { width: min(21vw, 42vh); }
+  .willow-leaf { width: 22vw; top: 59%; }
+}
+@media (max-width: 760px) {
+  .poem-row { flex-direction: column; gap: 20px; }
+  .poem-note { max-width: min(320px, 84vw); padding-left: 0; border: 0; text-align: center; }
+  .trace-scroll { padding-top: 16px; }
+  .trace-h { margin-bottom: 32px; }
+  .trace-surface { --shore: 13vw; }
+  .far-bank { background-size: 149% 100%; }
+  .willow { top: -3px; left: -5px; width: min(29vw, 133px); }
+  .returning-birds { top: 10.5%; right: 3%; width: 13%; }
+  .trace-surface .paper-boat { display: none; }
+  .willow-leaf { width: 32vw; top: 50%; left: 6%; }
+  .trace-divider {
+    position: relative;
+    height: clamp(90px, 13.5vh, 124px);
+    margin: 6px 0 14px;
+    width: min(280px, 66vw);
+    opacity: 1;
+  }
+  .trace-divider svg { display: none; }
+  .trace-divider .wake {
+    display: block;
+    width: 100%;
+    left: 50%;
+    top: 59%;
+  }
+}
+@media (max-height: 540px) {
+  .trace-scroll { padding-top: 10px; margin-top: 50px; }
+  .trace-h { margin-bottom: 24px; }
+  .returning-birds { width: 70px; right: 6%; top: 17%; }
+  #page-trace .back { padding-block: 8px; margin-bottom: 8px; }
+}
+
+/* 水纹以鱼漂为中心，跟随首页的镜头移动。 */
+.wave-camera { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#page-trace.open.from-ripple) .scene {
+    transform-origin: var(--focus-x) var(--focus-y);
+    transition: none;
+    animation: focus-water .72s cubic-bezier(.48,.03,.35,1), leave-bank .72s linear;
+  }
+  body:has(#page-trace.open.from-ripple) #pouch-spot {
+    animation: fade-pouch .28s .08s ease-in-out forwards;
+  }
+  #page-trace.open.from-ripple:not(.sinking) { animation: none; }
+  .from-ripple.open .wave-camera {
+    display: block;
+    animation: center-rings .72s cubic-bezier(.48,.03,.35,1);
+  }
+  .wave-camera i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: max(144vw, 105vh);
+    height: max(27vh, 33vw);
+    background: url("trace-ring.svg") center / 100% 100% no-repeat;
+    opacity: 0;
+    animation: widen-rings .75s .105s cubic-bezier(.4,0,.28,1) backwards;
+  }
+  .wave-camera i:nth-child(2) { animation-delay: .215s; rotate: -.7deg; }
+  .wave-camera i:nth-child(3) { animation-delay: .32s; rotate: .4deg; }
+  .from-ripple.open .trace-surface { animation: across-water .58s .33s ease-out backwards; }
+  .from-ripple.open .trace-scroll { animation: lift-paper .49s .45s cubic-bezier(.22,.74,.3,1) backwards; }
+  .from-ripple.open .back { animation: drift-in .28s .61s ease-out backwards; }
+  .open .willow { animation: willow-sway 8s ease-in-out infinite alternate; }
+  .open .wake::before { animation: soft-ring 6.8s ease-out infinite both; }
+  .open .paper-boat::before { animation-delay: -3.6s; }
+  .open .paper-boat::after { animation: rock-boat 6.5s ease-in-out infinite alternate; }
+  .open .willow-leaf::after { animation: leaf-drift 8.5s ease-in-out infinite alternate; }
+}
+@keyframes fade-pouch { to { opacity: 0; } }
+@keyframes leave-bank {
+  0%, 29% { opacity: 1; }
+  59% { opacity: .17; }
+  73%, 100% { opacity: 0; }
+}
+@keyframes center-rings {
+  from { transform: translate(calc(var(--focus-x) - 50%), calc(var(--focus-y) - 50%)); }
+  to { transform: none; }
+}
+@keyframes widen-rings {
+  0% { opacity: 0; transform: scale(.055, .03); }
+  23% { opacity: .55; }
+  49% { opacity: .18; }
+  68% { opacity: .035; }
+  100% { opacity: 0; transform: scale(1.12, 1.24); }
+}
+@keyframes across-water {
+  from { transform: scale(1.05); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes lift-paper {
+  from { opacity: 0; visibility: hidden; transform: translateY(12px) scale(.94); }
+  to { opacity: 1; visibility: visible; transform: none; }
+}
+@keyframes soft-ring {
+  0% { transform: scale(.38); opacity: 0; }
+  24% { opacity: .57; }
+  100% { transform: scale(1.23, 1.32); opacity: 0; }
+}
+@keyframes willow-sway { from { transform: rotate(-.65deg); } to { transform: rotate(1.1deg); } }
+@keyframes rock-boat {
+  0% { transform: translate(-5px, 1px) rotate(-.65deg); }
+  51% { transform: translate(1px, -2px) rotate(.65deg); }
+  100% { transform: translate(6px, 1px) rotate(-.25deg); }
+}
+@keyframes leaf-drift { from { transform: translateX(-4px); } to { transform: translate(5px, 1px); } }

@@ -1,0 +1,93 @@
+/* 三张纸卡共用的排字和间距 */
+html { scrollbar-width: thin; scrollbar-color: #958d7e80 transparent; }
+body { -webkit-font-smoothing: antialiased; }
+.card::before, .card::after { pointer-events: none; z-index: -1; }
+.card::after {
+  position: absolute;
+  z-index: -2;
+  left: 0;
+  right: 0;
+  background-position: center;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+}
+.materials { position: relative; z-index: 1; }
+.card-right { gap: 0; }
+.kicker { font-size: 15px; line-height: 1.5; }
+.title { margin-top: 13px; font-size: 25px; line-height: 1.4; text-wrap: balance; }
+.subtitle { margin-top: 6px; font-size: 14px; font-weight: 500; }
+.meta { margin-top: 20px; }
+.meta-row { align-items: baseline; padding: 8px 0; }
+.meta-row .k { width: 86px; font-size: 11px; letter-spacing: .085em; padding: 0; }
+.meta-row .v { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.body-text { margin-top: 15px; font-size: 14.5px; line-height: 1.76; }
+.body-text + .body-text { margin-top: 10px; }
+.sec-label {
+  margin-top: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .14em;
+  color: var(--ink-faint);
+}
+.role-row, .mat-row, .tag-row, .att-row, .did-list { margin-top: 9px; }
+.role-tag, .tag { font-size: 11px; line-height: 1.4; }
+.did { padding: 2px 0; grid-template-columns: 28px 49px minmax(0, 1fr); }
+.did .d, .did .t { font-size: 13px; line-height: 1.5; }
+.mat-chip .n, .att-chip .n { font-size: 12px; }
+.mat-chip .c, .att-chip .c { font-size: 11px; }
+.mat-chip, .att-chip { padding-block: 11px; }
+.mat-head { font-size: 11px; }
+.mat-strip { margin-top: 10px; }
+.card :is(a,button):focus-visible { outline: 2px solid var(--water-deep); outline-offset: 3px; }
+#card02 {
+  --ink-mid: #263239;
+  --ink-ghost: #354953;
+  --ink-faint: #2d414b;
+  --water-deep: #284657;
+  --rule: #4b606f5c;
+}
+#card02 .nb { display: inline-block; }
+#card02 .role-tag { padding-inline: 4px; }
+#card03 .sec-label { margin-top: 16px; }
+#card03 .materials .sec-label { margin-top: 0; }
+#card03 .body-text { line-height: 1.64; }
+#card03 .meta { margin-top: 13px; }
+#card03 .tag { padding-inline: 8px; }
+@media (min-width: 881px) {
+  #card01 { padding: 5cqw 10cqw 10cqw 5.5cqw; min-height: 78cqw; }
+  #card02 { min-height: 78cqw; }
+  #card03 { row-gap: 1.4cqw; }
+  #card03 .body-text { font-size: 14px; margin-top: 10px; }
+  #card03 .sec-label { margin-top: 12px; }
+  #card03 .materials .sec-label { margin-top: 0; }
+  #card03 .tag-row, #card03 .mat-strip { margin-top: 6px; }
+  #card03 .tag { padding-block: 3px; }
+}
+@media (max-width: 880px) {
+  body { align-items: flex-start; padding: 17px 0 12px; }
+  #card02 .title { font-size: clamp(16px, 5.55cqw, 22px); }
+  .kicker { font-size: 14px; }
+  .title { font-size: clamp(18px, 6.05cqw, 23px); margin-top: 11px; }
+  .subtitle { font-size: 13px; }
+  .meta { margin-top: 15px; }
+  .meta-row .k { width: 76px; font-size: 10px; }
+  .meta-row .v { font-size: 13px; }
+  .body-text { font-size: 14px; line-height: 1.8; }
+  .did { grid-template-columns: 24px 40px minmax(0,1fr); padding: 4px 0; }
+  .did .d { font-size: 12.5px; }
+  .sec-label { font-size: 11px; }
+  #card02 .role-tag { padding-inline: 10px; }
+  .mat-chip .n, .att-chip .n { white-space: normal; overflow-wrap: anywhere; }
+  .att-chip .row1 { align-items: center; }
+  .att-chip .n { line-height: 1.5; }
+  .wiki-pill { padding-inline: 7px; margin-inline: 1px; white-space: normal; max-width: 100%; }
+  .mat-head { font-size: 10px; }
+  .mat-cnt { flex-shrink: 0; }
+  .viewer-head, .explorer-head { padding: 12px; gap: 8px; }
+}
+@media (max-width: 400px) {
+  .explorer-head .fcount { display: none; }
+  .meta-row .k { width: 68px; }
+  .viewer-head .fname, .explorer-head .fname { font-size: 12px; }
+}

@@ -1,0 +1,163 @@
+/* 入水。小包和鱼线在同一个镜头里，画布只需保留点击时的最后一帧。 */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#page-projects.open.from-pouch) .scene {
+    transform-origin: var(--focus-x) var(--focus-y);
+    transition: none;
+    animation: focus-water .72s cubic-bezier(.48,.03,.35,1),
+               submerge .72s linear;
+  }
+  body:has(.open:is(.from-pouch, .from-ripple)) .nav {
+    transition: top .55s cubic-bezier(.4,0,.3,1), opacity .25s;
+    animation: quiet-nav .74s ease-in-out;
+  }
+  body:has(.open:is(.from-pouch, .from-ripple)) .note {
+    transition: opacity .12s;
+    opacity: 0;
+  }
+  body:has(#page-projects.open.from-pouch) #pouch-spot .cards {
+    transform: translateY(-7px) rotate(-4deg);
+    animation: lift-photo .12s .405s ease-in forwards;
+  }
+  #page-projects.open.from-pouch:not(.sinking) { animation: none; }
+  #page-projects.open.from-pouch .underwater {
+    animation: drift-in .43s .34s ease-out backwards;
+  }
+  #page-projects.open.from-pouch .riverbed {
+    animation: settle .64s .33s cubic-bezier(.2,.75,.28,1) backwards;
+  }
+  #page-projects.open.from-pouch .deck {
+    animation: unfold .49s .445s cubic-bezier(.22,.78,.22,1) backwards;
+  }
+  #page-projects.open.from-pouch .deck-arrow {
+    animation: drift-in .28s .63s ease-out backwards;
+  }
+}
+@keyframes focus-water {
+  from { transform: translate(0,0) scale(1); }
+  to {
+    transform: translate(calc(50% - var(--focus-x)),calc(50% - var(--focus-y))) scale(var(--zoom));
+  }
+}
+@keyframes submerge {
+  0%, 61% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes quiet-nav {
+  0%, 100% { opacity: 1; }
+  28%, 58% { opacity: .08; }
+}
+@keyframes lift-photo { to { opacity: 0; } }
+@keyframes drift-in {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+@keyframes unfold {
+  0% { visibility: hidden; opacity: 0; scale: .33; rotate: 4deg; translate: -2% 3%; }
+  24% { visibility: visible; opacity: 1; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; translate: 0 0; }
+}
+@keyframes settle {
+  from { transform: translateY(-6%) scale(.93); }
+  to { transform: none; }
+}
+
+/* 仍用首页的纸和水色。插画根据卡片外的实际空白排版。 */
+.underwater, .water-light, .riverbed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.underwater {
+  overflow: hidden;
+  color: #363b36;
+  background: linear-gradient(177deg, rgba(121,140,136,.045), rgba(121,140,136,.125) 52%, rgba(116,137,132,.21));
+}
+.water-light {
+  background: url("water-light.svg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(to bottom, transparent 53px, black 76px),
+    linear-gradient(to right, black calc(100% - max(35vw, 416px)), transparent calc(100% - max(31vw, 376px)));
+}
+.riverbed::before, .riverbed::after {
+  content: "";
+  position: absolute;
+  width: clamp(170px, calc(var(--bank) * 1.12), min(29vw, 42vh));
+  bottom: -1px;
+  background: left bottom / contain no-repeat;
+}
+.riverbed::before {
+  left: 0;
+  aspect-ratio: 320/360;
+  background-image: url("reeds.svg");
+}
+.riverbed::after {
+  right: 0;
+  aspect-ratio: 320/281;
+  background-image: url("pebbles.svg");
+}
+.shoal, .minnow {
+  position: absolute;
+  overflow: visible;
+  opacity: .8;
+}
+.shoal {
+  width: clamp(105px, calc(var(--bank) * .88), min(20vw, 26vh));
+  left: calc(var(--bank) * .47);
+  top: 28%;
+  translate: -50% -50%;
+}
+.minnow {
+  width: clamp(95px, calc(var(--bank) * .8), min(16vw, 22vh));
+  right: calc(var(--bank) * .49);
+  top: 61%;
+  translate: 50% -50%;
+}
+.air { opacity: .62; }
+@media (prefers-reduced-motion: no-preference) {
+  #page-projects.open .glide { animation: drift 6.5s ease-in-out infinite alternate; }
+  #page-projects.open .minnow .glide { animation-direction: alternate-reverse; animation-duration: 8s; }
+  #page-projects.open .air { animation: exhale 6.5s infinite ease-in-out; }
+  #page-projects.open .minnow .air { animation-delay: -3s; }
+}
+@keyframes drift {
+  0% { transform: translate(-6px, 3px); }
+  55% { transform: translate(2px, -4px); }
+  100% { transform: translate(7px, 1px); }
+}
+@keyframes exhale {
+  0% { transform: translate(0, 10px); opacity: 0; }
+  22% { opacity: .68; }
+  60% { transform: translate(6px, -12px); opacity: .54; }
+  100% { transform: translate(-3px, -42px); opacity: 0; }
+}
+@media (min-width:601px) and (max-aspect-ratio: 7/5) {
+  .shoal, .minnow { width: clamp(60px, calc(var(--bank) * .86), 162px); }
+  .riverbed::before, .riverbed::after { width: clamp(130px, calc(var(--bank) * 1.28), 260px); }
+}
+@media (max-width: 600px) {
+  .water-light {
+    background-size: 180% 100%;
+    background-position: 12% center;
+    mask-image: linear-gradient(to bottom, transparent 46px, black 61px);
+  }
+  .shoal { width: 90px; top: 26px; left: 14%; }
+  .minnow { display:none; }
+  .riverbed::before {
+    width: 106px; left: 0; bottom: -7px;
+    transform-origin: bottom; transform: scaleY(.64);
+  }
+  .riverbed::after {
+    width: 106px; right: 0; bottom: -7px;
+    transform-origin: bottom; transform: scaleY(.84);
+  }
+}
+@media (max-width: 360px) {
+  .shoal { width: 64px; left: 12%; }
+  .riverbed::before, .riverbed::after { width: 100px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .riverbed::before, .riverbed::after { width: min(28vw,38vh); }
+  .shoal, .minnow { width: min(17vw, 25vh); }
+  .shoal { top: 30%; }
+  .minnow { top: 64%; }
+}
